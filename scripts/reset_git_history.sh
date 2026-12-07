@@ -68,11 +68,21 @@ git bundle verify "$BUNDLE" >/dev/null
 echo "история сохранена: $BUNDLE ($(du -h "$BUNDLE" | cut -f1))"
 
 step "Сборка одного коммита"
+# Слепок содержимого до пересборки: после неё дерево обязано совпасть байт в байт,
+# иначе на сервер уедет другой код.
+TREE_BEFORE="$(git rev-parse "HEAD^{tree}")"
 TMP_BRANCH="history-reset-$(date +%s)"
 git checkout --orphan "$TMP_BRANCH" >/dev/null
 git rm -rf --cached -q .
 git add -A
 git commit -q -m "$COMMIT_MSG"
+TREE_AFTER="$(git rev-parse "HEAD^{tree}")"
+if [[ "$TREE_BEFORE" != "$TREE_AFTER" ]]; then
+  git checkout -q "$BRANCH"
+  git branch -D "$TMP_BRANCH" >/dev/null
+  die "содержимое изменилось при пересборке ($TREE_BEFORE -> $TREE_AFTER) — ничего не отправлено"
+fi
+echo "содержимое совпадает: $TREE_AFTER"
 git branch -f "$BRANCH"
 git checkout -q "$BRANCH"
 git branch -D "$TMP_BRANCH" >/dev/null
@@ -92,27 +102,33 @@ fi
 step "Чистка локальных ссылок"
 # Ветки и reflog остаются только в этом клоне, но человек, открывший его после
 # передачи, не должен видеть рабочие ветки прошлой разработки. Все они есть в bundle.
-git branch --format='%(refname:short)' | grep -vx "$BRANCH" | while read -r b; do
+# || true — иначе при одной ветке grep вернёт 1 и pipefail остановит скрипт
+while read -r b; do
   [[ -z "$b" ]] && continue
   git branch -D "$b" >/dev/null || echo "ветку $b удалить не удалось"
-done
+done < <(git branch --format='%(refname:short)' | grep -vx "$BRANCH" || true)
 git reflog expire --expire=now --all
 git gc --prune=now --quiet
 
 if [[ "$PRUNE" == "1" ]]; then
   step "Удаление остальных веток на GitHub"
-  git ls-remote --heads origin \
-    | awk -v keep="refs/heads/$BRANCH" '$2 != keep { sub("refs/heads/", "", $2); print $2 }' \
-    | while read -r b; do
+  while read -r b; do
         [[ -z "$b" ]] && continue
         echo "удаляю ветку: $b"
         git push origin --delete "$b" || echo "не удалось удалить $b (возможно, защищена)"
-      done
+  done < <(git ls-remote --heads origin \
+    | awk -v keep="refs/heads/$BRANCH" '$2 != keep { sub("refs/heads/", "", $2); print $2 }' || true)
   git remote prune origin
 fi
 
+REMOTE_HEAD="$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)"
+LOCAL_HEAD="$(git rev-parse HEAD)"
+if [[ "$REMOTE_HEAD" != "$LOCAL_HEAD" ]]; then
+  die "на GitHub в $BRANCH другой коммит ($REMOTE_HEAD) — проверьте результат перед передачей"
+fi
+
 step "Готово"
-echo "история: 1 коммит, содержимое файлов не изменилось"
+echo "история: 1 коммит, содержимое файлов не изменилось (дерево $TREE_AFTER)"
 echo "копия:   $BUNDLE"
 echo "дальше:  остальным участникам склонировать репозиторий заново,"
 echo "         в старых клонах выполнить git fetch --all && git reset --hard origin/$BRANCH"
