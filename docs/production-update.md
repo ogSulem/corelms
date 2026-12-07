@@ -319,13 +319,15 @@ docker compose up -d --no-build --no-deps backend worker worker_media frontend
 Медленные запросы в самопроверке помечаются отдельно (`>5 c`); если в этом списке постоянные для
 пользователя страницы (`/modules/…`, `/submodules/…`), пришлите их — это уже повод смотреть запросы к базе.
 
-## Проверено и не проверено
+## Что проверяется автоматически, а что нет
 
-Проверено в этом репозитории: синтаксис `deploy/update.sh` (`bash -n`), валидность `docker-compose.yml`
-(`deploy/check-compose.py` + `docker compose config` в CI), синтаксис `nginx/default.conf` парсером nginx
-(`crossplane`, `deploy/check-nginx.py`), миграции с нуля и повторно на пустой базе PostgreSQL
-(`tests/test_migrations_postgres.py`), включая лечение оборванного индекса.
+В репозитории проверяются: синтаксис `deploy/update.sh` (`bash -n`), валидность
+`docker-compose.yml` (`deploy/check-compose.py` и `docker compose config` в CI), синтаксис
+`nginx/default.conf` парсером nginx (`crossplane`, `deploy/check-nginx.py`), миграции с нуля
+и повторно на пустой базе PostgreSQL (`tests/test_migrations_postgres.py`), включая
+лечение оборванного индекса.
 
-Не проверено (в песочнице нет Docker и живого сервера): сам прогон `deploy/update.sh` на вашей
-конфигурации и откат образов. Поэтому первый шаг — резервная копия, и первый прогон лучше делать,
-когда рядом есть возможность посмотреть логи: `docker compose logs --tail=80 backend`.
+Не проверяется автоматикой сам прогон `deploy/update.sh` на вашей конфигурации и откат
+образов — для этого нужен живой сервер с вашими томами. Поэтому первый шаг всегда
+резервная копия, а первый прогон лучше делать, когда рядом есть возможность посмотреть
+логи: `docker compose logs --tail=80 backend`.
