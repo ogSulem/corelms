@@ -227,6 +227,10 @@ export function LoginClient() {
             >
               {loading ? "Вход..." : "Войти в систему"}
             </Button>
+
+            <p className="text-center text-[11px] leading-relaxed text-zinc-400">
+              Забыли пароль? Обратитесь к администратору портала — он выдаст ссылку для входа.
+            </p>
           </form>
         </div>
       </div>

@@ -1,22 +1,28 @@
-# Security Policy
+# Политика безопасности
 
-## Supported Versions
+## Область применения
 
-This repository is provided primarily for evaluation/demo purposes. Security fixes are applied on a best-effort basis.
+Портал работает в продуктивном режиме и содержит персональные данные учеников и
+материалы компании. Уязвимости затрагивают реальные учётные записи, поэтому
+исправления выпускаются вне очереди, а не «по возможности».
 
-## Reporting a Vulnerability
+## Поддерживаемые версии
 
-If you believe you have found a security vulnerability, please **do not open a public issue**.
+Поддерживается только ветка `main`: код на сервере разворачивается из неё.
 
-Instead, report it privately:
+## Как сообщить об уязвимости
+
+Не создавайте публичный issue с описанием проблемы. Сообщите лично:
 
 - Telegram: @ogsulem
 
-Please include:
+В сообщении укажите:
 
-- A clear description of the issue and impact
-- Steps to reproduce
-- Affected endpoints / components
-- Any proof-of-concept information
+- что именно позволяет сделать уязвимость и чем это опасно;
+- шаги воспроизведения;
+- затронутые адреса и компоненты (API, админка, хранилище, очередь);
+- при наличии — proof-of-concept.
 
-We will acknowledge receipt and follow up with next steps.
+Ответ и план исправления приходят в тот же канал. Если проблема затрагивает
+данные учеников, доступ ограничивается сразу: сессии отзываются, пароль меняется,
+инцидент фиксируется в журнале безопасности портала.
