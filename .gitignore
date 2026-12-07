@@ -49,9 +49,12 @@ backups/
 .yadisk_public_to_s3.*
 _importtab_*.tsx
 
-# IDE
+# IDE и ассистенты
 .idea/
 .vscode/
+.windsurf/
+.cursor/
+.claude/
 
 # Local TLS keys/certs
 *.pem
