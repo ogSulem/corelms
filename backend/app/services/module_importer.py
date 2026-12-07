@@ -121,8 +121,8 @@ def _guess_title(name: str) -> str:
 
 
 def _outline_segments(parts: list[str]) -> list[str]:
-    # Keep folder navigation stable by applying the same title normalization
-    # that we apply to lesson/folder titles.
+    # Навигация по папкам остаётся стабильной, если нормализовать названия
+    # так же, как названия уроков и папок.
     out: list[str] = []
     for p in parts or []:
         seg = _guess_title(str(p or "").strip())
@@ -184,9 +184,9 @@ def _should_ignore_file(p: pathlib.Path) -> bool:
             s = str(seg or "")
             slow = s.lower()
 
-            # Ignore tmp-like directories *inside* ZIPs (e.g. TMP12345, tmp_01, TMRXXXX),
-            # but do NOT ignore system temp roots like '/tmp/tmpxxxx' or '.../Temp/tmpxxxx'
-            # which are part of our extraction path.
+            # Каталоги вида TMP12345, tmp_01, TMRXXXX *внутри* ZIP пропускаем,
+            # а системные временные корни вроде '/tmp/tmpxxxx' или '.../Temp/tmpxxxx'
+            # не трогаем: они входят в путь распаковки.
             if slow.startswith("tmp") or slow.startswith("tmr"):
                 if slow in {"tmp", "tmr"}:
                     continue

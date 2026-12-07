@@ -427,7 +427,7 @@ def start_quiz(
 
     selected: list[Question] = []
     if is_final_quiz:
-        # For final quizzes we must preserve the full question set (2 per lesson submodule).
+        # Итоговый тест сохраняет весь набор вопросов (по 2 на подмодуль урока).
         selected = list(questions)
         random.shuffle(selected)
     else:

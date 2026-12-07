@@ -291,8 +291,8 @@ def _try_parse_json(meta: str | None) -> dict | None:
 
 
 def _detect_new_login_context(*, db: Session, user_id, ip: str | None, device_hash: str) -> tuple[bool, bool]:
-    # Heuristic: scan recent login success events and compare by device_hash and ip.
-    # We keep it lightweight and resilient to legacy/non-JSON meta.
+    # Эвристика: смотрим недавние успешные входы и сравниваем по device_hash и ip.
+    # Запрос дешёвый и не падает на старых записях с meta не в JSON.
     rows = db.scalars(
         select(SecurityAuditEvent)
         .where(SecurityAuditEvent.target_user_id == user_id)

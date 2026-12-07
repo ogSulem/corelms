@@ -1228,7 +1228,7 @@ def maintenance_storage_orphan_module_prefixes(
     resp = s3.list_objects_v2(Bucket=effective_bucket(), Prefix="modules/", Delimiter="/", MaxKeys=1000)
     cps = resp.get("CommonPrefixes") or []
 
-    # We treat a prefix as a module prefix if it looks like:
+    # Префикс считаем префиксом модуля, если он выглядит так:
     # - modules/<uuid>/
     # - modules/<slug>__<uuid>/
     uuid_re = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.IGNORECASE)
@@ -2697,7 +2697,7 @@ def enqueue_import_zip(
                 "module_id": str(existing.id) if existing is not None else None,
             })
 
-    # If title is not provided, we still must prevent duplicates.
+    # Без названия дубли всё равно нужно отсечь.
     try:
         base_check = title or (_normalize_import_text(str(body.source_filename or "")).strip() or object_key.split("/")[-1])
         base_check = re.sub(r"\.zip$", "", str(base_check or "").strip(), flags=re.IGNORECASE).strip()
@@ -4063,8 +4063,9 @@ def _admin_list_regen_jobs(*, limit: int = 20, include_terminal: bool = False) -
             except Exception:
                 pass
             meta = dict(job.meta or {})
-            # In production we sometimes observe regen jobs that have lost meta (e.g. worker restart).
-            # Restore key fields from job kwargs so the admin UI stays consistent.
+            # На проде встречаются задания пересборки, потерявшие meta (например, после
+            # перезапуска воркера). Ключевые поля восстанавливаем из kwargs задания,
+            # чтобы админка показывала то же, что и база.
             try:
                 kwargs = dict(getattr(job, "kwargs", None) or {})
             except Exception:
@@ -4106,7 +4107,7 @@ def _admin_list_regen_jobs(*, limit: int = 20, include_terminal: bool = False) -
             terminal = is_rq_terminal or is_meta_terminal
 
             if terminal:
-                # Ensure status is actually reflecting terminal state if meta says so
+                # Если meta говорит о завершении, статус должен это отражать
                 if is_meta_terminal and st not in {"finished", "failed", "canceled"}:
                     obj["status"] = "finished" if stage == "done" else "canceled"
                 terminal_moved.append(obj)

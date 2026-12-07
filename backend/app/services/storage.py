@@ -260,8 +260,8 @@ def ensure_bucket_exists() -> None:
         s3.head_bucket(Bucket=bucket)
     except Exception:
         env = (getattr(settings, "app_env", "") or "").strip().lower()
-        # In production we should NOT auto-create buckets.
-        # This prevents accidental bucket creation under wrong account/region.
+        # На проде бакеты автоматически не создаются: иначе при неверных
+        # ключах или регионе появится пустой бакет не там, где нужно.
         if env in {"prod", "production"}:
             raise
 

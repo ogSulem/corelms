@@ -267,8 +267,8 @@ if _is_prod():
     if settings.redis_url.strip() == "redis://redis:6379/0":
         raise RuntimeError("REDIS_URL must be set to a non-default value in production")
 
-    # Fail-fast if default DB credentials are still present.
-    # We intentionally check the full URL string to keep this guard lightweight.
+    # Падаем на старте, если в строке подключения остались дефолтные учётные данные.
+    # Проверяем всю строку URL целиком: так проверка остаётся дешёвой.
     db_url_l = (settings.database_url or "").strip().lower()
     if any(s in db_url_l for s in {"//sdlp:sdlp@", "//postgres:postgres@", "//admin:admin@"}):
         raise RuntimeError("DATABASE_URL must not use default credentials in production")
