@@ -65,7 +65,7 @@ def schema_role_labels(db: Session) -> set[str]:
             rows = db.execute(text("select unnest(enum_range(null::userrole))::text")).scalars().all()
             labels = {str(row).strip().lower() for row in rows if str(row or "").strip()}
     except Exception:
-        # Типа нет или база не PostgreSQL (тесты на SQLite) — работаем как раньше.
+        # Типа нет или база не PostgreSQL (тесты на SQLite) — работаем по умолчанию.
         log.debug("userrole: could not read enum labels", exc_info=True)
         labels = set()
 

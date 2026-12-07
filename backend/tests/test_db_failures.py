@@ -208,7 +208,7 @@ def test_duplicate_email_on_create_is_409_not_a_database_outage(client, admin_he
 
 
 def test_too_long_name_is_422_with_field_name(client, admin_headers):
-    """Раньше Postgres отвечал «value too long», а интерфейс — «перегружена»."""
+    """Длинное имя — 422 с названием поля, а не «база перегружена»."""
     response = client.post("/admin/users", headers=admin_headers,
                            json={"name": "Я" * 201, "email": "long_name@example.org"})
     assert response.status_code == 422, response.text

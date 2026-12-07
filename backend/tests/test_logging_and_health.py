@@ -11,8 +11,8 @@ def test_request_logging_survives_alembic_logging_reset(monkeypatch):
     """AUTO_MIGRATE_ON_START=true запускает alembic в том же процессе.
 
     alembic/env.py вызывает fileConfig, который ставит корневому логгеру
-    уровень WARN. Раньше после этого basicConfig(level=INFO) был бесполезен:
-    все строки о запросах молча терялись, и docker logs был пустым.
+    уровень WARN. После этого basicConfig(level=INFO) бесполезен: все строки
+    о запросах молча теряются, и docker logs пуст.
     """
     root = logging.getLogger()
     saved_handlers = list(root.handlers)
@@ -36,7 +36,7 @@ def test_request_logging_survives_alembic_logging_reset(monkeypatch):
 
 
 def test_health_endpoints_answer_head(client):
-    """curl -I и мониторинг шлют HEAD: раньше они получали 405."""
+    """curl -I и мониторинг шлют HEAD — эндпоинты обязаны отвечать, а не 405."""
     for path in ("/health", "/health/live"):
         response = client.head(path)
         assert response.status_code == 200, (path, response.status_code)

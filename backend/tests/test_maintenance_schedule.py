@@ -1,8 +1,8 @@
 """Расписание обслуживания хранилища: один набор задач для всех путей запуска.
 
-Раньше cron чистил staging, а планировщик внутри API — только брошенные
-multipart-загрузки. Любой вариант оставлял часть мусора в S3, поэтому набор
-задач живёт в одном месте и проверяется здесь.
+Cron, чистящий staging, и планировщик внутри API, убирающий только брошенные
+multipart-загрузки, оставляют часть мусора в S3. Поэтому набор задач живёт в
+одном месте и проверяется здесь.
 """
 
 from __future__ import annotations
@@ -63,8 +63,8 @@ def test_every_run_covers_uploads_and_multipart(maintenance):
     names = [name for name, _kwargs in queue.calls]
     assert names == ["cleanup_admin_uploads_job", "cleanup_admin_multipart_uploads_job"], names
     multipart_kwargs = dict(queue.calls)["cleanup_admin_multipart_uploads_job"]
-    # Префикс покрывает и uploads/sources/…zip, и uploads/admin/…: раньше
-    # cron проверял только uploads/admin/, а планировщик — uploads/.
+    # Префикс покрывает и uploads/sources/…zip, и uploads/admin/…: cron смотрел
+    # только uploads/admin/, а планировщик — uploads/.
     assert multipart_kwargs["prefix"] == "uploads/"
     assert set(result["tasks"]) == {
         "admin_uploads_cleanup",
@@ -139,9 +139,9 @@ def test_local_sweep_removes_stale_upload_sessions_and_old_reset_tokens(
 ):
     """Мусор рядом с API убирается сам, даже если users месяцами ничего не делают.
 
-    Раньше брошенные сессии докачки подметались только при старте новой загрузки,
-    а просроченные ссылки сброса пароля — только при выпуске новой ссылки.
-    На установке без активности оба вида записей оставались навсегда.
+    Если брошенные сессии докачки подметаются только при старте новой загрузки,
+    а просроченные ссылки сброса пароля — только при выпуске новой ссылки, то на
+    установке без активности оба вида записей остаются навсегда.
     """
     import os
     import time as _time

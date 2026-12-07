@@ -227,8 +227,8 @@ def generate_quiz_questions_ai(
                     "5) Избегай слишком простых или очевидных вопросов."
                 )
 
-                # Each OpenRouter attempt may take up to its read timeout.
-                # Cap attempts so we stay within the overall budget.
+                # Каждая попытка OpenRouter может занять весь read timeout,
+                # поэтому число попыток ограничено общим бюджетом времени.
                 rem = _remaining_s()
                 cap_tries = _cap_tries_by_budget(rem_s=rem, per_attempt_s=per_attempt, max_tries_in=max_tries)
                 for attempt in range(1, cap_tries + 1):
@@ -284,8 +284,8 @@ def generate_quiz_questions_ai(
                                 local_debug["repair_used"] = True
                                 local_debug["repair_error"] = str(repair_debug.get("error") or "")
 
-                    # Auto-complete: if we got some valid questions but fewer than N, request only the missing ones.
-                    # This dramatically increases the probability of returning exactly N usable questions.
+                    # Дозапрос: если валидных вопросов меньше N, просим только недостающие.
+                    # Так вероятность получить ровно N пригодных вопросов заметно выше.
                     if valid and len(valid) < want and attempt <= cap_tries:
                         missing = int(want - len(valid))
                         if missing > 0:

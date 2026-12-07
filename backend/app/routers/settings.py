@@ -542,7 +542,7 @@ def read_security_posture(
     cookie_secure = secure_env if secure_env is not None else is_prod
     # Что браузер получит на самом деле: фронтенд ставит Secure только на HTTPS
     # и никогда при явном COOKIE_SECURE=false. Без HTTPS Secure-куку браузер
-    # молча выбрасывает — именно так мобильный вход «терялся» после логина.
+    # молча выбрасывает — так мобильный вход «терялся» после логина.
     is_https = proto == "https"
     effective_secure = is_https and secure_env is not False
     domain = str(getattr(settings, "cookie_domain", "") or "").strip()

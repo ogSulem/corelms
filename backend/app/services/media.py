@@ -462,7 +462,8 @@ def process_media_job(rendition_id: str) -> dict:
         checkpoint()
         if kind == "video":
             # Оригинал уже проигрывается браузером? Тогда не копируем ни байта:
-            # раньше здесь скачивался весь файл только ради проверки кодеков.
+            # скачивание всего файла ради проверки кодеков — лишние минуты и
+            # трафик на каждое видео.
             ready, reason = quick_video_ready(s3, source_bucket, source_key, filename, asset_size)
             if ready:
                 with SessionLocal() as db:

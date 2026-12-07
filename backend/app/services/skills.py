@@ -48,8 +48,7 @@ def _apply_streak_on_activity(db: Session, *, user_id: str, now: datetime) -> No
         )
         last_ts = last_event.created_at if last_event is not None else None
 
-    # If last_ts is None, it's their very first activity today.
-    # In Taiga LMS, we award 1-day streak immediately on first activity.
+    # last_ts = None — первая активность за сегодня; серия начинается сразу с 1 дня.
     if last_ts is None:
         user.streak = 1
         user.last_activity_at = now

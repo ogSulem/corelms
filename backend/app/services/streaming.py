@@ -40,8 +40,8 @@ def is_stream_interrupted(exc: BaseException | None) -> bool:
 
     Нужен на выходе из приложения: один и тот же обрыв приходит то как
     `ResponseStreamingError`, то как `ClientDisconnect`, то как
-    `ExceptionGroup` из `anyio`, и каждый такой случай раньше попадал в журнал
-    ошибок как 500 — администратор искал поломку там, где её нет.
+    `ExceptionGroup` из `anyio`. Без этой проверки каждый такой случай попадает
+    в журнал ошибок как 500, и администратор ищет поломку там, где её нет.
     """
     stack: list[BaseException | None] = [exc]
     seen = 0

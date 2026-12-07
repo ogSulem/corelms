@@ -260,9 +260,9 @@ def _admin_jobs_build_lane(*, kind: str, listing: dict) -> dict:
 def _enqueue_or_unavailable(queue_name: str, fn, *args, **kwargs):
     """Поставить задачу в очередь, а при недоступном Redis объяснить причину.
 
-    Раньше `q.enqueue(...)` в обработчике пробрасывал соединение redis наружу:
-    админ получал `500 internal server error` без подсказки, а в логах —
-    трассировку. Очередь недоступна — это 503 «повторите», а не поломка кода.
+    `q.enqueue(...)` без обёртки пробрасывает соединение redis наружу:
+    админ получает `500 internal server error` без подсказки, а в логах остаётся
+    трассировка. Недоступная очередь — это 503 «повторите», а не поломка кода.
     """
     try:
         return get_queue(str(queue_name or getattr(settings, "rq_queue_default", "") or "")).enqueue(fn, *args, **kwargs)
@@ -778,7 +778,7 @@ def system_status(
         workers = Worker.all(connection=conn)
         # Считаем по всем очередям, а не только по default: импорт ZIP, черновики
         # тестов, уборка и медиа — отдельные очереди, и «0 в очереди» по одной
-        # из них раньше скрывало зависшую работу.
+        # из них скрывает зависшую работу в остальных.
         totals = {"queued": 0, "started": 0, "failed": 0, "deferred": 0, "scheduled": 0}
         per_queue: dict[str, dict[str, int]] = {}
         for key in ("default", "import", "regen", "cleanup", "media"):
@@ -869,10 +869,10 @@ def update_module(
 
     m = lock_module(db, mid)
 
-    # Переименование — это не новый материал. Раньше здесь всегда увеличивался
-    # content_revision, и у всех, кто уже прошёл модуль, появлялась отметка
-    # «есть обновления» из-за смены названия. Ревизия содержимого меняется
-    # только вместе с содержимым (уроки, файлы, тесты).
+    # Переименование — это не новый материал. Если увеличивать content_revision
+    # на смене названия, у всех, кто уже прошёл модуль, появляется отметка
+    # «есть обновления». Ревизия содержимого меняется только вместе с
+    # содержимым: уроки, файлы, тесты.
     changed: dict[str, object] = {}
 
     if body.title is not None:
@@ -959,8 +959,8 @@ def maintenance_thumbs_status(
     from app.services.thumbs import thumb_extensions
     from sqlalchemy import func as sa_func, or_ as sa_or
 
-    # Всё считает база. Раньше сюда выгружался весь каталог файлов (и все строки
-    # превью), а страница открывается вместе с «Здоровьем хранилища».
+    # Всё считает база. Выгружать сюда весь каталог файлов и строки превью нельзя:
+    # страница открывается вместе с «Здоровьем хранилища».
     previewable_cond = sa_or(*[
         sa_func.lower(ContentAsset.original_filename).like(f"%.{ext}") for ext in sorted(thumb_extensions())
     ])
@@ -1228,7 +1228,7 @@ def maintenance_storage_orphan_module_prefixes(
     resp = s3.list_objects_v2(Bucket=effective_bucket(), Prefix="modules/", Delimiter="/", MaxKeys=1000)
     cps = resp.get("CommonPrefixes") or []
 
-    # We treat a prefix as a module prefix if it looks like:
+    # Префикс считаем префиксом модуля, если он выглядит так:
     # - modules/<uuid>/
     # - modules/<slug>__<uuid>/
     uuid_re = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.IGNORECASE)
@@ -1548,8 +1548,8 @@ def llm_probe(
     dbg: dict[str, object] = {}
     qs = generate_quiz_questions_ai(title=title, text=text, n_questions=n, debug_out=dbg)
 
-    # Hardening: do not leak internal debug traces (prompts, provider internals, etc.) in production.
-    # Allow debug only when explicitly enabled.
+    # Отладку с промптами и внутренностями провайдера наружу на проде не отдаём:
+    # только при явно включённом флаге.
     is_prod = (str(getattr(settings, "app_env", "") or "").strip().lower() in {"prod", "production"})
     allow_debug = bool(getattr(settings, "llm_debug_log", False) or getattr(settings, "llm_debug_save", False) or (not is_prod))
     out["results"]["auto"] = {
@@ -1775,7 +1775,7 @@ def import_module_zip(
     except Exception:
         log.debug("admin import zip: failed to save import job meta", exc_info=True)
 
-    # Best-effort: establish dedupe keys for the retried job.
+    # Восстанавливаем ключи дедупликации для повторного задания.
     if fingerprint:
         try:
             r = get_redis()
@@ -1845,11 +1845,11 @@ def abort_import_zip(
 
     # Исходный ZIP не удаляем: он хранится для повторного импорта и
     # восстановления (это же правило проверяет require_unused_temporary_object).
-    # Раньше здесь стоял delete_object, а перед ним — та самая проверка, поэтому
-    # «отмена» всегда падала с 409 и ничего не отменяла. Теперь отмена честно
-    # снимает только пометку о постановке в очередь.
+    # Удалять его здесь нельзя: проверка выше видит объект уже удалённым и
+    # отвечает 409, то есть отмена не отменяет ничего. Отмена снимает только
+    # пометку о постановке в очередь.
 
-    # Best-effort clear filename->object_key mapping to avoid future 'reused' pointing to an aborted upload.
+    # Снимаем связку «имя файла → object_key», иначе будущий «reused» сошлётся на прерванную загрузку.
     fn = str(body.filename or "").strip()
     if fn:
         norm_fn = re.sub(r"\s+", " ", fn).strip().lower()
@@ -2313,9 +2313,9 @@ def _require_uploaded_zip_key(object_key: str) -> str:
     """Ключ загруженного исходника импорта: только `uploads/…zip`.
 
     `enqueue-import-zip` и `abort-import-zip` берут ключ от клиента и работают
-    с ним в S3. Без проверки можно было направить импорт (а раньше — и
-    удаление) на любой объект бакета, включая файлы материалов и библиотеки
-    продаж. Новые загрузки всегда лежат в `uploads/sources/…zip`, но старые
+    с ним в S3. Без проверки запрос направляет импорт и удаление на любой
+    объект бакета, включая файлы материалов и библиотеки продаж. Новые
+    загрузки всегда лежат в `uploads/sources/…zip`, но старые
     (до перехода на этот префикс) — просто в `uploads/…zip`, поэтому
     разрешаем оба варианта и запрещаем выход за `uploads/`.
     """
@@ -2697,7 +2697,7 @@ def enqueue_import_zip(
                 "module_id": str(existing.id) if existing is not None else None,
             })
 
-    # If title is not provided, we still must prevent duplicates.
+    # Без названия дубли всё равно нужно отсечь.
     try:
         base_check = title or (_normalize_import_text(str(body.source_filename or "")).strip() or object_key.split("/")[-1])
         base_check = re.sub(r"\.zip$", "", str(base_check or "").strip(), flags=re.IGNORECASE).strip()
@@ -2833,11 +2833,11 @@ def enqueue_import_zip(
 
     try:
         r = get_redis()
-        # Раньше здесь в Redis писался набор «использованных» ZIP
-        # (admin:import_used_object_keys), который никто не читал: список
-        # доступных архивов строится по базе и очереди. Набор только рос.
-        # `set(ex=...)` вместо `set` + отдельный `expire`: падение между двумя
-        # командами оставляло ключ без TTL навсегда — тихая утечка памяти Redis.
+        # Набор «использованных» ZIP (admin:import_used_object_keys) здесь не
+        # нужен: список доступных архивов строится по базе и очереди, а набор
+        # только рос. `set(ex=...)` вместо `set` и отдельного `expire`: падение
+        # между двумя командами оставляло ключ без TTL навсегда — тихая утечка
+        # памяти Redis.
         r.set(lock_key, str(job.id), ex=60 * 60 * 6)
         if title_lock_key:
             r.set(title_lock_key, str(job.id), ex=60 * 60 * 6)
@@ -3358,7 +3358,7 @@ def cancel_job(
     except Exception as exc:
         raise HTTPException(503, "Не удалось передать запрос на отмену. Повторите действие.") from exc
 
-    # Best-effort immediate cancel (works for queued; may be ignored for started depending on backend).
+    # Отмена сразу: для заданий в очереди срабатывает, для запущенных зависит от бэкенда.
     try:
         if str(prev_status) != "started":
             job.cancel()
@@ -4063,8 +4063,9 @@ def _admin_list_regen_jobs(*, limit: int = 20, include_terminal: bool = False) -
             except Exception:
                 pass
             meta = dict(job.meta or {})
-            # In production we sometimes observe regen jobs that have lost meta (e.g. worker restart).
-            # Restore key fields from job kwargs so the admin UI stays consistent.
+            # На проде встречаются задания пересборки, потерявшие meta (например, после
+            # перезапуска воркера). Ключевые поля восстанавливаем из kwargs задания,
+            # чтобы админка показывала то же, что и база.
             try:
                 kwargs = dict(getattr(job, "kwargs", None) or {})
             except Exception:
@@ -4106,7 +4107,7 @@ def _admin_list_regen_jobs(*, limit: int = 20, include_terminal: bool = False) -
             terminal = is_rq_terminal or is_meta_terminal
 
             if terminal:
-                # Ensure status is actually reflecting terminal state if meta says so
+                # Если meta говорит о завершении, статус должен это отражать
                 if is_meta_terminal and st not in {"finished", "failed", "canceled"}:
                     obj["status"] = "finished" if stage == "done" else "canceled"
                 terminal_moved.append(obj)
@@ -4491,7 +4492,7 @@ async def admin_job_events(
                     yield ": ping\n\n"
         finally:
             stop.set()
-            # Best-effort: unblock the generator wait quickly.
+            # Быстро снимаем ожидание генератора.
             try:
                 _push({"type": "stop"})
             except Exception:
@@ -5159,8 +5160,8 @@ def link_asset_to_submodule(
     submodule_id = _uuid(body.submodule_id, field="submodule_id")
     asset_id = _uuid(body.asset_id, field="asset_id")
 
-    # Проверяем обе стороны связи до вставки: раньше «битый» идентификатор давал
-    # IntegrityError и 500, а файл чужого модуля, привязанный к уроку, открывался
+    # Проверяем обе стороны связи до вставки: «битый» идентификатор иначе даёт
+    # IntegrityError и 500, а файл чужого модуля, привязанный к уроку, открывается
     # всем, у кого есть доступ к этому уроку.
     lesson = db.get(Submodule, submodule_id)
     if lesson is None:
@@ -6142,7 +6143,7 @@ def delete_user(
     try:
         # Полное удаление допустимо только «пустой» учётной записи. Все ссылки на
         # users.id убираем до DELETE, иначе Postgres откажет по внешнему ключу
-        # (именно так и падало удаление пользователя, которому выдали тег).
+        # (так и падает удаление пользователя, которому выдали тег).
         db.execute(delete(UserTagMap).where(UserTagMap.user_id == uid))
         db.execute(delete(UserSkill).where(UserSkill.user_id == uid))
         db.execute(delete(LearningEvent).where(LearningEvent.user_id == uid))
@@ -6446,8 +6447,8 @@ def analytics_overview(
 
     attempts_by_module: dict[uuid.UUID, dict[str, float]] = defaultdict(lambda: {"count": 0, "passed": 0, "score_sum": 0.0})
     attempts_by_user: dict[uuid.UUID, dict[str, float]] = defaultdict(lambda: {"count": 0, "passed": 0, "score_sum": 0.0})
-    # Итоги считает база: раньше сюда выгружалась каждая завершённая попытка,
-    # и страница «Результаты» держала в памяти всю историю платформы.
+    # Итоги считает база: выгрузка каждой завершённой попытки держала бы
+    # страницу «Результаты» на всей истории платформы в памяти.
     attempt_aggregates = (func.count(QuizAttempt.id),
                           func.coalesce(func.sum(case((QuizAttempt.passed.is_(True), 1), else_=0)), 0),
                           func.coalesce(func.sum(func.coalesce(QuizAttempt.score, 0)), 0))

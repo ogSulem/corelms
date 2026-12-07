@@ -70,7 +70,8 @@ export function LoginClient() {
 
       // Проверяем, что браузер действительно сохранил сессию. Мобильные
       // встроенные браузеры и приватный режим умеют принимать Set-Cookie и
-      // тут же его выбрасывать: раньше это выглядело как «вошёл и сразу выкинуло».
+      // тут же его выбрасывать: без проверки это выглядит как «вошёл и сразу
+      // выкинуло».
       const probe = await fetch("/api/auth/me", { cache: "no-store", credentials: "include" }).catch(() => null);
       if (probe && probe.ok) {
         const snapshot = await probe.json().catch(() => null) as { authenticated?: boolean } | null;

@@ -87,9 +87,9 @@ class Settings(BaseSettings):
     def _empty_means_unset(cls, v: object) -> object:
         """Пустое значение в .env — это «не задано», а не ошибка.
 
-        `COOKIE_SECURE=` (рекомендуемое значение: Secure только на HTTPS) раньше
-        роняло backend на старте с ValidationError bool_parsing. После падения
-        контейнера весь сайт отвечал 502, а причина была не видна.
+        Пустое `COOKIE_SECURE=` (рекомендуемое значение: Secure только на HTTPS)
+        роняет backend на старте с ValidationError bool_parsing. Контейнер
+        падает, весь сайт отвечает 502, а причина не видна.
         """
         if isinstance(v, str):
             stripped = v.strip()
@@ -267,8 +267,8 @@ if _is_prod():
     if settings.redis_url.strip() == "redis://redis:6379/0":
         raise RuntimeError("REDIS_URL must be set to a non-default value in production")
 
-    # Fail-fast if default DB credentials are still present.
-    # We intentionally check the full URL string to keep this guard lightweight.
+    # Падаем на старте, если в строке подключения остались дефолтные учётные данные.
+    # Проверяем всю строку URL целиком: так проверка остаётся дешёвой.
     db_url_l = (settings.database_url or "").strip().lower()
     if any(s in db_url_l for s in {"//sdlp:sdlp@", "//postgres:postgres@", "//admin:admin@"}):
         raise RuntimeError("DATABASE_URL must not use default credentials in production")

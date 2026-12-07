@@ -1,10 +1,10 @@
 """Удаление пользователя: архив с сохранением истории и «пустое» удаление.
 
-Раньше `DELETE /admin/users/{id}` падал с 500 на любом пользователе, которому
-выдали тег: строка `user_tag_map` оставалась, и Postgres отказывал по внешнему
-ключу (`IntegrityError: FOREIGN KEY constraint failed`). Плюс само удаление
-стирало попытки тестов и прогресс — это противоречит правилу платформы
-(«история ученика не удаляется»).
+`DELETE /admin/users/{id}` падает с 500 на любом пользователе с тегом: строка
+`user_tag_map` остаётся, и Postgres отказывает по внешнему ключу
+(`IntegrityError: FOREIGN KEY constraint failed`). Само удаление стирало бы
+попытки тестов и прогресс, а это противоречит правилу платформы «история
+ученика не удаляется».
 
 Теперь обычный DELETE — это архив: вход закрывается, из списков человек
 исчезает, история остаётся. Окончательное удаление разрешено только для
@@ -107,7 +107,7 @@ def test_delete_archives_tagged_user_and_keeps_history(db, client, make_user):
 
 
 def test_permanent_delete_removes_tag_rows(db, client, make_user):
-    """Регрессия: раньше это падало на внешнем ключе user_tag_map."""
+    """Регрессия: удаление падало на внешнем ключе user_tag_map."""
     _, superadmin_headers = make_user(UserRole.superadmin)
     tag = _tag(db)
     user_id, _ = _create_partner_via_admin(client, superadmin_headers, email="purge-me@example.com",

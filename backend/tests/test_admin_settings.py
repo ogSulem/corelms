@@ -523,9 +523,9 @@ def test_public_registration_follows_the_saved_setting(client, admin_headers, mo
 def test_zip_archive_limit_is_editable_and_applies_everywhere(client, db, admin_headers, make_module):
     """Предел ZIP-архива: значение из интерфейса действует и в проверке загрузки.
 
-    Раньше предел брался только из окружения, поэтому админ не мог его изменить
-    без перезапуска, а разные входы (предподписанная загрузка, повторный импорт,
-    воркер) читали одно и то же env-значение.
+    Предел только из окружения нельзя изменить без перезапуска, а разные входы
+    (предподписанная загрузка, повторный импорт, воркер) читают одно и то же
+    env-значение.
     """
 
     from app.services.import_limits import archive_max_bytes

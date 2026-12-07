@@ -40,8 +40,8 @@ def _debug_max_chars() -> int:
     return max(200, min(value, 20000))
 
 def _extract_abcd_options(prompt: str) -> list[str] | None:
-    # Expect 4 options formatted like A) / A. / A: / A - / A —.
-    # We keep it fairly strict but tolerate common separators.
+    # Ждём 4 варианта в формате A) / A. / A: / A - / A —.
+    # Разбор строгий, но частые разделители допускает.
     if not prompt:
         return None
     lines = [ln.strip() for ln in str(prompt).splitlines() if ln.strip()]

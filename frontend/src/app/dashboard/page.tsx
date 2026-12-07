@@ -288,8 +288,8 @@ export default function DashboardPage() {
                   Задач в работе: {activeAssignments.length}
                 </span>
               </div>
-              {/* Сами задания: раньше счётчик вёл в общий каталог, и ученик не
-                  мог узнать, что именно ему назначили. */}
+              {/* Сами задания: счётчик без списка вёл в общий каталог, и ученик
+                  не мог узнать, что именно ему назначили. */}
               <ul className="flex flex-col gap-1.5">
                 {activeAssignments.slice(0, 3).map((task) => {
                   const deadline = task.deadline ? new Date(task.deadline) : null;

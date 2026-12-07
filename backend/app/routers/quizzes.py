@@ -155,9 +155,8 @@ def _select_final_question_ids_from_lessons(*, db: Session, module: Module) -> l
     rng = random.Random(f"final_open:{module.id}:{uuid.uuid4()}")
 
     # Build shuffled pools per submodule.
-    # Вопросы всех уроков читаются одним запросом: раньше на каждый урок
-    # выполнялся свой SELECT, и итоговый тест большого модуля делал до 40
-    # запросов на одно открытие.
+    # Вопросы всех уроков читаются одним запросом: свой SELECT на каждый урок —
+    # это до 40 запросов на одно открытие итогового теста большого модуля.
     pools: list[list[uuid.UUID]] = []
     quiz_ids = [sub.quiz_id for sub in subs if bool(getattr(sub, "requires_quiz", True)) and sub.quiz_id]
     grouped: dict[uuid.UUID, list[Question]] = {}
@@ -428,7 +427,7 @@ def start_quiz(
 
     selected: list[Question] = []
     if is_final_quiz:
-        # For final quizzes we must preserve the full question set (2 per lesson submodule).
+        # Итоговый тест сохраняет весь набор вопросов (по 2 на подмодуль урока).
         selected = list(questions)
         random.shuffle(selected)
     else:

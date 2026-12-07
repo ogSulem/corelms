@@ -28,10 +28,10 @@ export function requestIsHttps(request?: Request | null): boolean {
 /**
  * Флаг Secure только для HTTPS.
  *
- * Раньше он включался по NODE_ENV=production, поэтому на `http://IP:8888`
- * браузер молча выбрасывал куку: вход «проходил», а следующий же запрос
- * получал 401 — пользователя возвращало на страницу входа. На десктопе это
- * было незаметно, если он открывал https-домен, а мобильный заходил по IP.
+ * Привязка к NODE_ENV=production ломает вход по `http://IP:8888`: браузер
+ * молча выбрасывает куку, вход «проходит», а следующий же запрос получает
+ * 401 и возвращает пользователя на страницу входа. На десктопе это
+ * незаметно, если открыт https-домен, а мобильный заходит по IP.
  * Cookie без Secure на HTTP работает, а на HTTPS Secure выставляется как надо.
  */
 export function cookieSecure(request?: Request | null): boolean {
@@ -45,8 +45,8 @@ export function cookieSecure(request?: Request | null): boolean {
 
 /**
  * Кука должна получать ASCII-домен: браузер хранит только punycode.
- * Кириллический COOKIE_DOMAIN (edu.каркастайги.рф) раньше молча отбрасывался,
- * из-за чего кука становилась host-only без всякого предупреждения.
+ * Кириллический COOKIE_DOMAIN (edu.каркастайги.рф) без нормализации молча
+ * отбрасывается, и кука становится host-only без всякого предупреждения.
  */
 export function normalizeCookieDomain(raw: string | null | undefined): string | undefined {
   const value = String(raw || "").trim().replace(/^\./, "").replace(/\.$/, "");

@@ -27,7 +27,7 @@ export function AssetPreview({ asset, onClose, className, embedded = false }: { 
 
 /**
  * Просмотр материала в модальном окне: не сдвигает список и не теряет место в списке файлов.
- * Внутри — тот же просмотрщик, что и раньше (PDF/видео/картинки/таблицы/текст).
+ * Внутри — тот же просмотрщик, что и на странице (PDF/видео/картинки/таблицы/текст).
  */
 export function AssetPreviewModal({ asset, onClose }: { asset: Material | null; onClose: () => void }) {
   const [downloading, setDownloading] = useState(false);

@@ -211,8 +211,8 @@ def open_module(
     # Count module open as activity for streak, but do not award XP.
     record_activity_and_award_xp(db, user_id=str(user.id), xp=0)
 
-    # Note: do NOT introduce a new LearningEventType (would require DB enum migration).
-    # Reuse submodule_opened with ref_id=None and encode action in meta.
+    # Новый LearningEventType не вводим — это миграция enum в БД. Переиспользуем
+    # submodule_opened с ref_id=None и действием в meta.
     try:
         meta = json.dumps({"action": "module_open", "module_id": str(m.id),
                            "content_revision": m.content_revision,
