@@ -1,35 +1,54 @@
-# Contributing
+# Участие в разработке
 
-Thanks for your interest in improving this project.
+Репозиторий закрытый: код принадлежит заказчику, лицензия проприетарная
+(см. `LICENSE`). Работы по доработке ведутся по отдельному соглашению.
 
-> Note: This repository uses a **proprietary license**. Contributions may require a separate agreement.
+## Из чего состоит проект
 
-## Development setup
+- `backend` — FastAPI, SQLAlchemy, Alembic, PostgreSQL, Redis, S3.
+- `frontend` — Next.js, TypeScript.
+- `deploy`, `nginx`, `Caddyfile` — запуск на сервере.
+- `docs` — эксплуатация, передача, жизненный цикл контента.
 
-- Backend: FastAPI + SQLAlchemy + Alembic
-- Frontend: Next.js + TypeScript
+## Локальный запуск
 
-### Local run
-
-Use Docker Compose (recommended):
-
-```bash
+```
 docker compose up --build
 ```
 
-### Tests
+Переменные окружения — в `.env` (образец: `.env.example`). Обязательны
+`APP_ENV`, `JWT_SECRET_KEY`, `DATABASE_URL`.
 
-```bash
+## Тесты
+
+```
+cd backend
+```
+```
 python -m pytest -q
 ```
 
-## Pull Requests
+Проверки, которые выполняет CI: `pytest` целиком, `ruff check` по разделам
+`F401,F811,F821,F823,E9`, `next lint`, `next build`, синтаксис всех скриптов,
+проверка `docker-compose.yml`.
 
-- Keep changes small and focused
-- Add/adjust tests where applicable
-- Avoid introducing new dependencies unless necessary
+## Pull request
 
-## Code style
+- Изменение — отдельная ветка, слияние через pull request.
+- Тест добавляется вместе с правкой поведения; мелкий рефакторинг без тестов
+  допустим, если поведение не меняется.
+- Новые зависимости — только когда без них нельзя обойтись, с обоснованием в
+  описании PR.
+- В описании: что меняется, зачем, что может сломаться, нужны ли миграции и
+  действия на сервере.
 
-- Prefer explicit, readable code over cleverness
-- Keep security-sensitive behavior explicit (RBAC, audit logging, secrets)
+## Стиль
+
+- Простой и явный код важнее «умного».
+- Всё, что связано с правами, аудитом и секретами, описывается явно: роль
+  проверяется на сервере, действие пишется в журнал, секрет не попадает в логи.
+- Комментарий объясняет причину решения, а не пересказывает строку кода.
+
+## Безопасность
+
+Найденную уязвимость не публикуйте в issues — порядок описан в `SECURITY.md`.
