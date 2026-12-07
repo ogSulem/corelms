@@ -7,8 +7,8 @@
 
 export type AdminRole = "employee" | "partner" | "admin" | "superadmin";
 /**
- * «Партнёры» — все обучающиеся: и partner, и legacy employee. Раньше это были
- * две отдельные вкладки, но списки совпадали, поэтому вкладка одна.
+ * «Партнёры» — все обучающиеся: и partner, и legacy employee. Две отдельные
+ * вкладки показывали один и тот же список, поэтому вкладка одна.
  */
 export type RoleTab = "all" | "partner" | "admins";
 

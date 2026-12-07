@@ -277,9 +277,8 @@ def test_admin_reports_use_same_earned_completion_as_learner(client, admin_heade
 def test_legacy_module_create_endpoint_never_publishes_empty(client, admin_headers, db):
     """POST /admin/modules не должен протаскивать в каталог пустую карточку.
 
-    Раньше схема по умолчанию ставила is_active=True, и этот маршрут обходил
-    правило «нельзя публиковать модуль без уроков/файлов», которое держит PATCH
-    в редакторе.
+    Схема по умолчанию is_active=True пропускает через этот маршрут модуль без
+    уроков и файлов, хотя PATCH в редакторе такое запрещает.
     """
     title = f"Пустой {uuid.uuid4().hex[:6]}"
     direct = client.post("/admin/modules", headers=admin_headers, json={"title": title, "is_active": True})

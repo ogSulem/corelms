@@ -270,9 +270,9 @@ def delete_subtree(db: Session, entry: SalesEntry) -> list[tuple[str, str]]:
     rows = subtree(db, entry)
     asset_ids = [row.asset_id for row in rows if row.asset_id]
 
-    # Раньше на каждый файл в папке приходилось пять запросов: удаление папки
-    # из сотни файлов давало пятьсот запросов и заметную паузу. Читаем всё
-    # пакетно — те же данные, четыре запроса на папку любого размера.
+    # Пять запросов на каждый файл — это пятьсот запросов и заметная пауза при
+    # удалении папки из сотни файлов. Читаем всё пакетно: те же данные, четыре
+    # запроса на папку любого размера.
     keys: list[tuple[str, str]] = []
     if asset_ids:
         for bucket, object_key in db.execute(

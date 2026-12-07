@@ -297,9 +297,9 @@ def test_workbook_metadata_node_flood_is_rejected():
 def test_one_viewing_produces_one_learning_event(client, db, make_module, make_user, storage):
     """Видео забирается десятками Range-запросов, а журнал должен получить одно событие.
 
-    Раньше каждый Range-запрос писал `asset_viewed` и делал `SELECT ... FOR UPDATE`
-    по пользователю: один фильм давал сотню записей в «активности» и столько же
-    блокировок строки пользователя.
+    `asset_viewed` и `SELECT ... FOR UPDATE` по пользователю на каждый Range-запрос
+    дают на одном фильме сотню записей в «активности» и столько же блокировок
+    строки пользователя.
     """
     module, lesson, _ = make_module()
     _, headers = make_user()

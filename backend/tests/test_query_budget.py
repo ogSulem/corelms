@@ -166,9 +166,9 @@ def _add_ready_lessons(db, module, count: int) -> None:
 def test_publish_check_does_not_scale_with_lessons(client, db, make_module, admin_headers, query_counter):
     """Публикация модуля: 41 урок — столько же запросов, сколько один.
 
-    Проверка «можно ли опубликовать» раньше делала два запроса на каждый урок
-    (файлы и вопросы) под блокировкой строки модуля: на большом модуле это
-    десятки запросов, и они держали блокировку дольше, чем нужно.
+    Проверка «можно ли опубликовать» с двумя запросами на каждый урок (файлы и
+    вопросы) делает на большом модуле десятки запросов под блокировкой строки
+    модуля и держит её дольше, чем нужно.
     """
     small, _lesson, _quiz = make_module(required=True, active=False)
     big, _big_lesson, _big_quiz = make_module(required=True, active=False)

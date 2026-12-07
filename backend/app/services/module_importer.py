@@ -729,8 +729,8 @@ def import_module_from_dir(
                 if sub and new_lesson and not sub.is_folder and sub.primary_asset_id is None:
                     sub.primary_asset_id = asset.id
                 # Производные (браузерная копия, превью) нужны только новой версии.
-                # Раньше они ставились в очередь и для неизменённых файлов: импорт
-                # 40-файлового модуля каждый раз будил ffmpeg/превью впустую.
+                # Ставить их в очередь и для неизменённых файлов — значит на каждом
+                # импорте 40-файлового модуля будить ffmpeg и превью впустую.
                 if file_touched:
                     from app.services.media import stage_rendition
                     from app.services.thumbs import enqueue_thumb

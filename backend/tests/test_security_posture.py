@@ -102,7 +102,7 @@ def test_cookie_secure_check_reports_what_the_browser_will_actually_get(client, 
     assert over_https["cookies"]["access"]["effective_secure"] is True
     assert checks(over_https)["cookie_secure"]["ok"] is True
 
-    # Явный COOKIE_SECURE=false — это осознанное решение администратора.
+    # Явный COOKIE_SECURE=false — решение администратора, код его не отменяет.
     monkeypatch.setattr(settings, "cookie_secure", False)
     forced_off = client.get("/admin/settings/security", headers={**admin_headers, "X-Forwarded-Proto": "https"}).json()
     assert forced_off["cookies"]["access"]["effective_secure"] is False
@@ -112,8 +112,8 @@ def test_cookie_secure_check_reports_what_the_browser_will_actually_get(client, 
 def test_forwarded_header_from_client_cannot_spoof_ip(client, admin_headers, monkeypatch):
     """Клиент не должен подменять себе IP заголовком RFC 7239 `Forwarded`.
 
-    Раньше он проверялся первым, поэтому подделка давала обход лимита входа по
-    адресу и ложные записи «вход с нового IP» в журнале безопасности.
+    Проверка этого заголовка первой даёт подделкой обход лимита входа по адресу
+    и ложные записи «вход с нового IP» в журнале безопасности.
     """
     import app.core.client_ip as client_ip_module
 

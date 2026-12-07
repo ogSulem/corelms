@@ -57,9 +57,9 @@ def _historical_quiz_contexts(db: Session, quiz_ids: list[uuid.UUID]) -> dict[st
 
 @router.get("/profile", response_model=MyProfileResponse)
 def my_profile(user: User = Depends(get_current_user)):
-    # Роль отдаём как есть для админских значений: раньше суперадмин превращался
-    # в "admin", и карточка профиля не могла показать «СУПЕРАДМИН» — подпись
-    # была недостижимой веткой.
+    # Роль отдаём как есть для админских значений: если сводить суперадмина к
+    # "admin", карточка профиля никогда не покажет «СУПЕРАДМИН» — подпись
+    # останется недостижимой веткой.
     role = "superadmin" if user.role.value == "superadmin" else ("admin" if user.role.value == "admin" else "user")
     return {
         "id": str(user.id),
@@ -118,9 +118,9 @@ def my_progress_summary(request: Request, db: Session = Depends(get_db), user: U
     except HTTPException:
         raise
     except Exception as e:
-        # Раньше здесь возвращались нули с кодом 200: сбой расчёта выглядел как
-        # «весь прогресс обнулился». Честнее сказать «не удалось посчитать» —
-        # дашборд покажет ошибку и повторит запрос.
+        # Нули с кодом 200 здесь означали бы «весь прогресс обнулился» — так сбой
+        # расчёта и читался. Честнее сказать «не удалось посчитать»: дашборд
+        # покажет ошибку и повторит запрос.
         rid = str(getattr(getattr(request, "state", None), "request_id", None) or "").strip() or None
         logger.exception("/me/progress-summary failed", extra={"rid": rid})
         raise HTTPException(
@@ -793,9 +793,9 @@ def my_history(
             }
         )
 
-    # Названия для событий просмотра файлов раньше подтягивались запросом на
-    # каждое событие (до 40 запросов на один экран). Собираем нужные id заранее
-    # и читаем их одним запросом.
+    # Названия для событий просмотра файлов запрос на каждое событие — это до 40
+    # запросов на один экран. Собираем нужные id заранее и читаем их одним
+    # запросом.
     _meta_module_ids: set[str] = set()
     _meta_submodule_ids: set[str] = set()
     for e in events:

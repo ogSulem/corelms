@@ -75,11 +75,11 @@ def _should_record_asset_event(*, user_id: object, asset_id: object, action: str
 
     Браузер забирает видео десятками Range-запросов, а один просмотр в
     интерфейсе идёт через `presign-download`, `stream` и `preview` сразу.
-    Раньше каждый такой запрос писал отдельное `asset_viewed` и делал
-    `SELECT ... FOR UPDATE` по пользователю: журнал и «активность» заполнялись
-    копиями одного просмотра, а строка пользователя блокировалась на каждом
-    куске видео. Склеиваем окном на Redis; если Redis недоступен — пишем, как
-    раньше, чтобы не терять событие.
+    Отдельное `asset_viewed` на каждый такой запрос и `SELECT ... FOR UPDATE`
+    по пользователю заполняли журнал и «активность» копиями одного просмотра,
+    а строку пользователя блокировали на каждом куске видео. Склеиваем окном
+    на Redis; если Redis недоступен — пишем без склейки, чтобы не терять
+    событие.
     """
     try:
         from app.core.redis_client import get_redis
@@ -146,16 +146,15 @@ def presign_download(
     if record_event:
         record_activity_and_award_xp(db, user_id=str(user.id), xp=0)
 
-    # Enrich meta: this is the most reliable place to log file-level activity.
-    # Note: we intentionally treat "presign download" as a learning event, because it reflects intent to open/download.
+    # Здесь самое надёжное место записать активность по конкретному файлу.
+    # «presign download» считаем учебным событием: это намерение открыть файл.
     act = "view"
     if str(action or "").strip().lower() == "download":
         act = "download"
 
     filename = str(asset.original_filename or "").strip() or "file"
-    # Hardening: browsers/PDF viewers may mis-handle Content-Disposition filename* values
-    # that contain path separators (e.g. "a/b/c.pdf" -> "%2F" in filename*).
-    # Use basename only.
+    # Браузеры и PDF-просмотрщики плохо понимают filename* с разделителями пути
+    # ("a/b/c.pdf" превращается в "%2F"), поэтому оставляем только имя файла.
     try:
         filename = filename.replace("\\", "/")
         if "/" in filename:
@@ -262,7 +261,7 @@ def presign_download(
         if not response_ct or response_ct.lower() in {"application/octet-stream", "binary/octet-stream"}:
             response_ct = office_ct_by_ext.get(ext) or response_ct
 
-    # Hardening: if the object was manually deleted from storage, return 404 (not a broken presign URL).
+    # Объект могли удалить из хранилища вручную: тогда лучше 404, чем битая ссылка.
     try:
         s3 = get_s3_client()
         s3.head_object(Bucket=asset.bucket, Key=str(asset.object_key or ""))
@@ -327,15 +326,15 @@ def stream_asset(
 
     content_type = mimetypes.guess_type(asset.original_filename)[0] or str(asset.mime_type or "").strip() or "application/octet-stream"
     filename = str(asset.original_filename or "").strip() or "file"
-    # Hardening: Edge/PDF viewer may block if Content-Disposition filename* contains path separators.
-    # Use basename only.
+    # Edge и PDF-просмотрщик блокируют файл, если в filename* есть разделители пути,
+    # поэтому оставляем только имя.
     try:
         filename = filename.replace("\\", "/")
         if "/" in filename:
             filename = filename.split("/")[-1].strip() or "file"
     except Exception:
         pass
-    # Best-effort: ensure correct PDF Content-Type.
+    # Попутно чиним Content-Type для PDF.
     try:
         ext = ""
         original_name_l = str(asset.original_filename or "").strip().lower()
@@ -489,7 +488,7 @@ def stream_asset(
             headers=headers,
         )
 
-        # Best-effort: set Content-Length if provided by S3 response.
+        # Content-Length ставим, если S3 его прислал.
         try:
             clen = obj.get("ContentLength")
             if clen is not None:

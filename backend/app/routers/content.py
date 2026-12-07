@@ -77,9 +77,9 @@ def _editable(db: Session, module_id: uuid.UUID, revision: int) -> Module:
 
 def _check_publishable(db: Session, module: Module) -> None:
     lessons = list(db.scalars(select(Submodule).where(Submodule.module_id == module.id, Submodule.is_archived.is_(False))))
-    # Раньше здесь было два запроса на КАЖДЫЙ урок (есть ли файлы, есть ли
-    # вопросы) — на модуле из 41 урока публикация давала 80+ запросов, причём
-    # под блокировкой строки модуля. Достаточно двух выборок на весь модуль.
+    # Два запроса на КАЖДЫЙ урок (есть ли файлы, есть ли вопросы) дают на модуле
+    # из 41 урока 80+ запросов под блокировкой строки модуля. Достаточно двух
+    # выборок на весь модуль.
     lesson_ids = [sub.id for sub in lessons]
     quiz_ids = [sub.quiz_id for sub in lessons
                 if sub.requires_quiz and not sub.is_folder and sub.quiz_id is not None]
@@ -686,9 +686,9 @@ def delete_assets(module_id: uuid.UUID, body: DeleteAssets, request: Request, db
     sales_linked = list(db.scalars(select(SalesEntry.asset_id).where(SalesEntry.asset_id.in_(ids))))
     if sales_linked:
         raise HTTPException(409, "Файл используется в библиотеке продаж. Сначала уберите его оттуда.")
-    # Ключи в хранилище собираем пакетно: раньше на каждый файл уходило три
-    # запроса за версиями, рендишенами и превью, и пачка из сотни файлов давала
-    # сотни запросов под одной транзакцией.
+    # Ключи в хранилище собираем пакетно: три запроса на каждый файл за
+    # версиями, рендишенами и превью дают на пачке из сотни файлов сотни
+    # запросов под одной транзакцией.
     keys: list[tuple[str, str]] = [(asset.bucket, asset.object_key) for asset in assets]
     for table in (AssetRevision, AssetRendition):
         for bucket, object_key in db.execute(

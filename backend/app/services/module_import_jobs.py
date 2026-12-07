@@ -269,8 +269,8 @@ def _set_job_error(*, error: Exception, error_code: str | None = None, error_hin
         msg = str(error or "")
 
         # Уже записанный точный код не затираем общим IMPORT_FAILED: обёртка
-        # задачи видит то же исключение второй раз и раньше портила классификацию
-        # (например, IMPORT_SOURCE_ZIP_TOO_LARGE превращался в IMPORT_FAILED).
+        # задачи видит то же исключение второй раз и портит классификацию
+        # (например, IMPORT_SOURCE_ZIP_TOO_LARGE превращается в IMPORT_FAILED).
         explicit_code = str(error_code or "").strip()
         previous_code = str(meta.get("error_code") or "").strip()
         code = explicit_code or (previous_code if previous_code and previous_code != "IMPORT_FAILED" else "IMPORT_FAILED")
@@ -384,7 +384,7 @@ def _safe_extract_zip(*, zf: zipfile.ZipFile, dest: pathlib.Path) -> None:
             raise ValueError(f"zip uncompressed total too large: {total_uncompressed} > {max_total}")
 
         # Detect classic zip-bomb patterns (tiny compressed -> huge uncompressed)
-        # Note: allow small files and stored entries.
+        # Мелкие файлы и записи без сжатия не отсекаем.
         if comp_size > 0 and file_size > 0:
             ratio = file_size / max(1, comp_size)
             if ratio > float(max_ratio) and file_size > 10_000_000:
@@ -438,8 +438,8 @@ def _run_import_module_zip_job(
         log.warning("Import cleanup ownership metadata unavailable")
 
     def _cleanup_uploaded_keys_best_effort() -> None:
-        # Best-effort cleanup of S3 objects uploaded during this job.
-        # IMPORTANT: do NOT delete the source ZIP key.
+        # Подчищаем объекты S3, загруженные в ходе задания.
+        # Исходный ZIP не удаляем.
         try:
             job = get_current_job()
         except Exception:
@@ -566,9 +566,9 @@ def _run_import_module_zip_job(
                             except Exception:
                                 pass
 
-                        # Hardening: some S3 providers may cut the connection without raising,
-                        # resulting in a truncated ZIP (BadZipFile later). If we can infer
-                        # expected length from GET response, enforce it.
+                        # Часть S3-провайдеров рвёт соединение без исключения, и ZIP
+                        # приходит обрезанным (потом BadZipFile). Если из ответа GET
+                        # известна ожидаемая длина — сверяем с ней.
                         if expected_len is not None and wrote < expected_len:
                             raise IOError(f"download truncated: wrote={wrote} expected={expected_len}")
 

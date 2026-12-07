@@ -91,9 +91,8 @@ export function UsersAdmin() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   // Ошибка действия (создать/сохранить/архив) показывается ВНУТРИ открытого
-  // окна. Раньше она уходила в баннер под окном: человек нажимал «Создать»,
-  // окно оставалось, сообщения не было видно — со стороны это выглядело как
-  // «кнопка не работает».
+  // окна. Баннер под окном не виден: человек нажимает «Создать», окно
+  // остаётся на месте, и со стороны это выглядит как «кнопка не работает».
   const [actionError, setActionError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<RoleTab>("all");

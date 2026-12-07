@@ -289,8 +289,8 @@ export default function AdminSettingsPage() {
     setLoadingData(true);
     try {
       // Разделы независимы: сервер без S3 не должен закрывать экран настроек AI.
-      // Раньше Promise.all отменял весь результат при одной ошибке — админ видел
-      // пустую страницу и не мог исправить ни одну настройку. Теперь загружается
+      // Promise.all отменил бы весь результат из-за одной ошибки — админ увидел
+      // бы пустую страницу и не смог исправить ни одну настройку. Загружается
       // всё, что ответило, а вверху перечислено, что именно не открылось.
       const [aiResult, overviewResult, storageResult, platformResult] = await Promise.allSettled([
         apiFetch<AISettings>("/admin/settings/ai"),

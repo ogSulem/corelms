@@ -533,8 +533,8 @@ def presign_get(
     bucket = bucket or _rt_str(rt, "s3_bucket") or settings.s3_bucket
     s3 = _get_presign_client()
     # Срок ссылки: явный аргумент важнее настройки, настройка важнее 15 минут.
-    # Раньше при S3_PRESIGN_DOWNLOAD_EXPIRES_SECONDS=0 и вызове без срока
-    # получался int(None) → TypeError → ExpiresIn=None и ошибка boto3.
+    # При S3_PRESIGN_DOWNLOAD_EXPIRES_SECONDS=0 и вызове без срока int(None)
+    # давал TypeError, ExpiresIn оставался None, а boto3 отвечал ошибкой.
     caller_provided = expires_seconds is not None
     if not caller_provided:
         try:

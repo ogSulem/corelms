@@ -1,9 +1,9 @@
 """Контракт ошибок: человек видит русский текст и машинный код, а не служебную строку.
 
 Интерфейс показывает `error_message` из ответа как есть. Поэтому любая
-`HTTPException` обязана нести понятный текст: раньше ученик получал
-«invalid quiz session», «not found», «forbidden» — по-английски и без кода,
-по которому интерфейс мог бы отреагировать сам.
+`HTTPException` обязана нести понятный текст: «invalid quiz session»,
+«not found», «forbidden» — это по-английски и без кода, по которому интерфейс
+мог бы отреагировать сам.
 """
 from __future__ import annotations
 
@@ -128,7 +128,7 @@ def test_admin_routes_exist_behind_roles():
 
 
 def test_validation_error_is_russian_with_field_list(client):
-    """422 раньше приходил английским текстом pydantic («Field required»)."""
+    """422 приходит своим текстом, а не английским сообщением pydantic."""
     response = client.post("/auth/reset-password/confirm", json={})
     body = _assert_error(response, status=422, code="invalid_value")
     assert "данные формы" in body["error_message"]

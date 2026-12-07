@@ -250,8 +250,8 @@ docker compose up -d --no-build --no-deps backend worker worker_media frontend
 
 ## Что изменилось в этой версии и требует внимания при обновлении
 
-1. **Маршруты `/api/health/*`.** `curl .../api/health/ready` раньше возвращал 404: путь никто не
-   обслуживал, и проверка после обновления выглядела как поломка. Теперь nginx проксирует четыре
+1. **Маршруты `/api/health/*`.** Без правил в `nginx/default.conf` `curl .../api/health/ready`
+   отвечает 404 и проверка после обновления выглядит как поломка. Nginx проксирует четыре
    точных адреса (`/api/health`, `/api/health/live`, `/api/health/ready`, `/api/health/version`) в API.
    Конфигурация монтируется с диска, поэтому её нужно перечитать — `deploy/update.sh` делает это сам.
    Вручную: `docker compose exec nginx nginx -t` затем `docker compose exec nginx nginx -s reload`.

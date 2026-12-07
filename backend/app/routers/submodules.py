@@ -27,7 +27,7 @@ LESSON_OPEN_WINDOW_SECONDS = 1800
 def _should_record_open_event(*, user_id: object, submodule_id: object) -> bool:
     """Склеиваем повторные открытия одного урока окном (30 минут).
 
-    Без Redis пишем событие как раньше: потеря истории хуже дубля.
+    Без Redis пишем событие без склейки: потеря истории хуже дубля.
     """
     try:
         from app.core.redis_client import get_redis
@@ -64,8 +64,8 @@ def open_submodule(
 
     record_activity_and_award_xp(db, user_id=str(user.id), xp=0)
     # Одно открытие урока = одна запись в журнале. Интерфейс обращается к уроку
-    # несколько раз (переход, возврат, перезагрузка вкладки), и раньше каждый
-    # такой заход добавлял строку — журнал и «активность» заполнялись копиями.
+    # несколько раз (переход, возврат, перезагрузка вкладки), и строка на каждый
+    # такой заход заполняет журнал и «активность» копиями.
     if _should_record_open_event(user_id=user.id, submodule_id=sub.id):
         db.add(
             LearningEvent(

@@ -87,9 +87,9 @@ class Settings(BaseSettings):
     def _empty_means_unset(cls, v: object) -> object:
         """Пустое значение в .env — это «не задано», а не ошибка.
 
-        `COOKIE_SECURE=` (рекомендуемое значение: Secure только на HTTPS) раньше
-        роняло backend на старте с ValidationError bool_parsing. После падения
-        контейнера весь сайт отвечал 502, а причина была не видна.
+        Пустое `COOKIE_SECURE=` (рекомендуемое значение: Secure только на HTTPS)
+        роняет backend на старте с ValidationError bool_parsing. Контейнер
+        падает, весь сайт отвечает 502, а причина не видна.
         """
         if isinstance(v, str):
             stripped = v.strip()

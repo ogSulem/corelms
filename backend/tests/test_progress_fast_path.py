@@ -86,9 +86,9 @@ def test_fast_path_reports_module_without_lessons_as_empty(db, make_module, make
 def test_last_attempt_score_and_pass_are_reported(db, make_module, make_user):
     """Отчёт урока берёт последнюю попытку — теперь без ORM-объектов.
 
-    Раньше `_calculate` выбирал полные `QuizAttempt` (десятки тысяч объектов на
-    списке пользователей). Расчёт переведён на колонки; тест фиксирует, что
-    `last_score`/`last_passed` — это именно последняя по времени попытка.
+    Полные `QuizAttempt` в `_calculate` — это десятки тысяч объектов на списке
+    пользователей. Расчёт идёт по колонкам; тест фиксирует, что
+    `last_score`/`last_passed` — именно последняя по времени попытка.
     """
     module, lesson, _quiz = make_module(title="Модуль с попытками", required=True)
     learner, _ = make_user()

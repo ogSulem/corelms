@@ -18,8 +18,8 @@ class UserRole(str, enum.Enum):
     employee = "employee"
     admin = "admin"
     superadmin = "superadmin"
-    # В базе полугодовалой давности встречается роль partner. Приложение её
-    # раньше не знало и падало на любом чтении пользователей:
+    # В базе полугодовалой давности встречается роль partner. Если её не
+    # объявить здесь, любое чтение пользователей падает:
     # LookupError: 'partner' is not among the defined enum values.
     partner = "partner"
 

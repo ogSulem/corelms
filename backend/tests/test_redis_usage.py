@@ -53,7 +53,7 @@ def test_rate_limit_key_always_has_ttl(redis_memory):
 
 
 def test_rate_limit_heals_a_key_left_without_ttl(redis_memory):
-    """Ключ без TTL раньше блокировал клиента навсегда: счётчик не сбрасывался."""
+    """Ключ без TTL блокирует клиента навсегда: счётчик не сбрасывается."""
     from app.core import rate_limit
 
     redis_memory.set("rl:stuck:key", 100)
