@@ -89,6 +89,16 @@ if ! git push --force-with-lease origin "$BRANCH"; then
   exit 1
 fi
 
+step "Чистка локальных ссылок"
+# Ветки и reflog остаются только в этом клоне, но человек, открывший его после
+# передачи, не должен видеть рабочие ветки прошлой разработки. Все они есть в bundle.
+git branch --format='%(refname:short)' | grep -vx "$BRANCH" | while read -r b; do
+  [[ -z "$b" ]] && continue
+  git branch -D "$b" >/dev/null || echo "ветку $b удалить не удалось"
+done
+git reflog expire --expire=now --all
+git gc --prune=now --quiet
+
 if [[ "$PRUNE" == "1" ]]; then
   step "Удаление остальных веток на GitHub"
   git ls-remote --heads origin \
@@ -98,6 +108,7 @@ if [[ "$PRUNE" == "1" ]]; then
         echo "удаляю ветку: $b"
         git push origin --delete "$b" || echo "не удалось удалить $b (возможно, защищена)"
       done
+  git remote prune origin
 fi
 
 step "Готово"
