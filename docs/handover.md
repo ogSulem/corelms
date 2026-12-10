@@ -262,19 +262,35 @@ bash scripts/reset_git_history.sh --prune
 - Коммиты становятся чистыми, но pull request'ы остаются видны на GitHub в разделе
   `Pull requests → Closed`: перезапись истории их не удаляет.
 
-Полностью пустой репозиторий — без истории, PR, прогонов CI и веток — делается
-через новый репозиторий:
+Полностью пустой репозиторий — без истории, pull request'ов, прогонов CI и
+веток — делается переездом в новый репозиторий:
+
+1. Создайте на GitHub пустой репозиторий: без README, `.gitignore` и лицензии
+   (иначе первый push отклоняется как расходящаяся история).
+2. На сервере, по одной строке:
 
 ```
-git remote set-url origin https://github.com/<владелец>/<новое-имя>.git
+cd /opt/corelms
 ```
 ```
-git push -u origin main
+bash scripts/move_to_new_repo.sh --dry-run https://github.com/<владелец>/<имя>.git
+```
+```
+bash scripts/move_to_new_repo.sh https://github.com/<владелец>/<имя>.git
 ```
 
-Старый репозиторий после проверки нового удаляется в `Settings → General →
-Delete this repository`. Ссылку в `deploy`-скриптах и в этом документе после
-смены адреса нужно поправить.
+Скрипт подставляет новый адрес в бейдж `README.md` и в этот документ, собирает
+один коммит и отправляет `main` в новый репозиторий. В коммит попадают только
+эти две ссылки — это проверяется до отправки. Старый адрес остаётся в клоне под
+именем `old-origin`, сам репозиторий на GitHub скрипт не трогает.
+
+3. Проверьте новый репозиторий: один коммит, ветка `main` по умолчанию.
+4. Старый репозиторий удалите в `Settings → General → Delete this repository`.
+   Доступ к нему никому не передавайте: в нём осталась прежняя история.
+
+Если сервер уже развёрнут с прежнего адреса, после переезда ему нужен новый
+`origin`: `git remote set-url origin <новый адрес>`. Уже собранные образы и база
+от смены адреса не зависят.
 
 ### Откатить
 
@@ -326,9 +342,66 @@ crontab -e
 30 3 * * * cd /opt/corelms && ./scripts/backup.sh --dir /srv/backups --keep 30 >> /var/log/corelms-backup.log 2>&1
 ```
 
+**Проверить, что копии действительно идут** (три строки на сервере):
+
+```
+crontab -l | grep corelms
+```
+```
+ls -la /srv/backups | tail -5
+```
+```
+cat "$(ls -1d /srv/backups/corelms-* | tail -1)/MANIFEST.txt"
+```
+
+Нормальная картина: в `crontab` есть строка с `backup.sh`, в `/srv/backups`
+каталоги за последние дни, в `MANIFEST.txt` — `schema`, `git` и блок `sha256`.
+Пустой `crontab` означает, что ночных копий нет: они делаются только при
+обновлении через `deploy/update.sh`.
+
 **Важно про S3.** Файлы из бакета в дамп базы не попадают и в `backup.sh` не
-входят. У провайдера нужно включить версионирование бакета и, если доступно,
-репликацию в другой бакет. Удаление объектов на бакете необратимо.
+входят. Удаление объекта на бакете без версионирования необратимо — ни дамп
+базы, ни `files.tar.gz` его не вернут.
+
+Включение версионирования в Рег.облаке (эндпоинт `https://s3.regru.cloud`),
+одна строка на рабочей машине с AWS CLI:
+
+```
+aws s3api put-bucket-versioning --bucket <бакет> --versioning-configuration Status=Enabled --endpoint-url=https://s3.regru.cloud
+```
+
+Проверка:
+
+```
+aws s3api get-bucket-versioning --bucket <бакет> --endpoint-url=https://s3.regru.cloud
+```
+
+В ответе должно быть `"Status": "Enabled"`. Пустой ответ означает, что
+версионирование не включалось. После включения старые версии копятся, поэтому
+разумно ограничить их хранение правилом жизненного цикла:
+
+```
+{
+  "Rules": [
+    {
+      "ID": "DeleteOldVersions",
+      "Status": "Enabled",
+      "Filter": {},
+      "NoncurrentVersionExpiration": { "NoncurrentDays": 90 }
+    }
+  ]
+}
+```
+
+```
+aws s3api put-bucket-lifecycle-configuration --bucket <бакет> --lifecycle-configuration file://lifecycle.json --endpoint-url=https://s3.regru.cloud
+```
+
+Правило удаляет неактуальные версии старше 90 дней и не трогает последние.
+Смысл проверки: загрузите один и тот же файл дважды и убедитесь, что
+`aws s3api list-object-versions --bucket <бакет> --prefix <ключ> --endpoint-url=https://s3.regru.cloud`
+показывает две версии. Полное отключение версионирования невозможно — только
+приостановка, уже созданные версии сохраняются.
 
 **Восстановление**:
 
