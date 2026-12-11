@@ -109,7 +109,7 @@ def _normalize_phone(phone: str | None) -> str | None:
     if not digits:
         raise HTTPException(status_code=400, detail={"error_code": "invalid_value", "error_message": "Проверьте номер телефона: нужны только цифры, можно с «+»."})
 
-    # Common RU normalization:
+    # Приведение российских номеров:
     # - 8XXXXXXXXXX -> +7XXXXXXXXXX
     # - 7XXXXXXXXXX -> +7XXXXXXXXXX
     # - XXXXXXXXXX  -> +7XXXXXXXXXX
@@ -221,8 +221,8 @@ def reset_password_confirm(
     )
     db.commit()
 
-    # Password-version checks already invalidate all old JWTs and refreshes,
-    # even if Redis is temporarily unavailable during this best-effort cleanup.
+    # Проверка версии пароля и так отзывает старые JWT и refresh-токены, даже
+    # если Redis во время этой уборки недоступен.
     try:
         auth_sessions.revoke_sessions(str(user.id), keep_password_version=password_version(user))
     except HTTPException:
@@ -394,8 +394,8 @@ def token(
     if "@" in login_norm:
         user = db.scalar(select(User).where(func.lower(User.email) == login_norm))
     if user is None:
-        # Name-based login is a compatibility mode. Names are not unique.
-        # If the name is ambiguous, force login by email.
+        # Вход по имени — режим совместимости: имена не уникальны. Если имя
+        # подходит нескольким людям, вход только по почте.
         matches = list(db.scalars(select(User).where(User.name == login_raw)).all())
         if not matches and login_raw:
             # Телефонная клавиатура приводит первую букву к заглавной, а имена
@@ -434,8 +434,8 @@ def token(
     except Exception:
         pass
 
-    # Capture exactly the password that was verified, before commit expires the
-    # ORM object. A simultaneous admin reset must not authenticate the old password.
+    # Запоминаем именно тот пароль, который проверен, до коммита: иначе
+    # одновременный сброс администратором пустил бы по старому паролю.
     verified_version = password_version(user)
     ip = _client_ip_from_request(request)
     ip_fp = _ip_fingerprint(ip)
@@ -515,8 +515,8 @@ def refresh_token(
         raise HTTPException(401, {"error_code": "invalid_token", "error_message": "Сессия истекла — войдите снова."})
     rotated = auth_sessions.rotate_session(token, user, request)
     if rotated is None:
-        # The same device may have just changed its password in another tab.
-        # Re-read SQL once; never recreate a revoked SID or accept an old password.
+        # Это же устройство могло только что сменить пароль в другой вкладке.
+        # Перечитываем базу: отозванный SID не пересоздаём, старый пароль не пускаем.
         user = db.scalar(select(User).where(User.id == user.id).execution_options(populate_existing=True))
         rotated = auth_sessions.rotate_session(token, user, request) if user else None
     if rotated is None:
@@ -556,8 +556,8 @@ def logout(
         token = auth.split(" ", 1)[1].strip()
     session = auth_sessions.resolve_refresh(token) if token else None
     if session is None:
-        # If a refresh response rotated a cookie that this tab never received,
-        # the signed access cookie still identifies the stable session to revoke.
+        # Если ответ на refresh повернул куку, которую эта вкладка не получила,
+        # подписанная кука доступа всё равно указывает на сессию для отзыва.
         access = request.cookies.get("core_token") or (token if not token.startswith("rt_") else "")
         if access:
             try:
@@ -670,8 +670,8 @@ def change_password(
         auth_sessions.revoke_sessions(str(user.id), keep_sid=getattr(request.state, "session_id", None),
                                       new_password_version=changed_version, keep_password_version=changed_version)
     except HTTPException:
-        # The password was saved; do not report failure or recreate a lost SID.
-        # Old credentials are rejected by their password version on every request.
+        # Пароль сохранён: не сообщаем об ошибке и не пересоздаём потерянный
+        # SID. Старые данные не пройдут проверку версии пароля.
         log.warning("Password changed; current session could not be preserved")
         return {"ok": True, "reauthenticate": True}
     return {"ok": True}

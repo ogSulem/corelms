@@ -1,5 +1,5 @@
 # Скрипты и конфиги остаются с LF даже на Windows с core.autocrlf=true:
-# иначе bash на сервере падает на  в конце строки («bad interpreter»).
+# иначе bash на сервере падает на \r в конце строки («bad interpreter»).
 *.sh text eol=lf
 *.py text eol=lf
 *.yml text eol=lf

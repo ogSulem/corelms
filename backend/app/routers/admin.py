@@ -194,8 +194,8 @@ def _admin_jobs_bump_rev() -> int:
 
 
 def _admin_jobs_pick_current(*, items: list[dict], history: list[dict]) -> dict | None:
-    # Option 2 semantics: current is the most recently updated started job.
-    # If none started, show the most recent terminal job (finished/failed/canceled).
+    # Текущее задание — последнее обновлённое из запущенных. Если запущенных
+    # нет, показываем последнее завершённое (finished/failed/canceled).
     try:
         started = [it for it in (items or []) if str(it.get("status") or "").strip().lower() == "started"]
         if started:
@@ -1322,9 +1322,8 @@ def admin_update_user(
     is_superadmin = getattr(current, "role", None) == UserRole.superadmin
     target_role = getattr(u, "role", None)
 
-    # Permission model:
-    # - superadmin: can edit anyone
-    # - admin: can edit employees and self, but must not edit other admins/superadmins
+    # Права: суперадминистратор правит любого, администратор — сотрудников и
+    # себя, но не других администраторов и не суперадминистраторов.
     if not is_superadmin:
         if target_role in {UserRole.admin, UserRole.superadmin} and u.id != current.id:
             raise HTTPException(status_code=403, detail={"error_code": "forbidden", "error_message": "Изменять администратора может только суперадминистратор."})
@@ -2014,8 +2013,8 @@ def list_storage_objects(
         except Exception as e:
             dbg["sample_error"] = f"{type(e).__name__}: {str(e)}"
 
-    # Fallback: some upload tools may create keys like "uploads/Foo.zip/<actual>".
-    # In that case a strict ".zip" suffix filter returns no results.
+    # Запасной вариант: часть инструментов создаёт ключи вида
+    # "uploads/Foo.zip/<внутри>", и строгий фильтр по ".zip" ничего не находит.
     if (not items) and (str(suf or "").strip().lower() == ".zip"):
         # Scan deeper than first N keys: uploads/ may contain many non-zip objects.
         try:
@@ -2080,8 +2079,8 @@ def list_storage_objects(
                     )
                 ]
 
-    # Product UX: do not show ZIPs that were already enqueued/processed.
-    # This keeps the picker clean and prevents accidental re-imports.
+    # Уже поставленные в очередь и обработанные архивы в выборе не показываем:
+    # список остаётся коротким, случайный повторный импорт исключён.
     if include_used:
         out = {
             "ok": True,
@@ -2096,8 +2095,8 @@ def list_storage_objects(
         r = get_redis()
         used: set[str] = set()
         try:
-            # Only ACTIVE queue should hide objects from the picker.
-            # History must not hide ZIPs forever: deleted modules should be immediately re-importable.
+            # Прятать архив должен только активный очередь: история не может
+            # скрывать ZIP навсегда, иначе удалённый модуль не загрузить заново.
             raw = r.lrange("admin:import_jobs", 0, 200)
         except Exception:
             raw = []
@@ -2111,8 +2110,8 @@ def list_storage_objects(
             except Exception:
                 continue
 
-        # Authoritative filter: if a ZIP key is already linked to a module in DB, it must not appear.
-        # This handles cases where Redis mappings were lost/reset.
+        # Главный фильтр — база: если ключ ZIP уже привязан к модулю, он не
+        # показывается. Это работает и когда отображения в Redis потеряны.
         try:
             db_keys = db.scalars(select(Module.import_object_key).where(Module.import_object_key.is_not(None))).all()
             for k in db_keys or []:
@@ -2122,8 +2121,8 @@ def list_storage_objects(
         except Exception:
             pass
 
-        # Product UX: also hide upload ZIPs that correspond to an already-existing module title.
-        # This protects against legacy rows where import_object_key was not persisted.
+        # Дополнительно скрываем архивы, чьё название совпадает с существующим
+        # модулем: защита от старых строк, где import_object_key не сохранился.
         try:
             existing_by_slug: dict[str, str] = {}
             rows = db.execute(select(Module.id, Module.title)).all()
@@ -2149,8 +2148,8 @@ def list_storage_objects(
         except Exception:
             pass
 
-        # Authoritative reconciliation: if a ZIP has an existing module in DB, it must be treated as used.
-        # If the module was deleted, stale redis keys must not hide it from the picker.
+        # Сверка с базой: ZIP с существующим модулем считается занятым, а
+        # устаревшие ключи Redis не прячут архив удалённого модуля.
         try:
             mapped_mids: list[str] = []
             for key in r.scan_iter(match="admin:import_object_key_by_module_id:*"):
@@ -2393,8 +2392,8 @@ def presign_import_zip(
     if body.size_bytes and int(body.size_bytes) > limit:
         raise HTTPException(status_code=413, detail=too_large_message(int(body.size_bytes), db=db))
 
-    # Metadata (filename, size, mtime) is not a content hash. Always allocate a
-    # fresh source key; actual ZIP-byte deduplication happens inside the worker.
+    # Имя, размер и время файла — не содержимое. Новый ключ выдаётся всегда,
+    # а дедупликация по байтам ZIP выполняется внутри воркера.
     norm_fn = re.sub(r"\s+", " ", fn).strip().lower()
     raw_title = _normalize_import_text(str(body.title or "")).strip()
 
@@ -2442,8 +2441,8 @@ def presign_import_zip(
             if kms:
                 out_headers["x-amz-server-side-encryption-aws-kms-key-id"] = kms
     try:
-        # Do not bind the presigned URL to Content-Type.
-        # Browsers may send a slightly different content-type (or none), which would cause SignatureDoesNotMatch.
+        # Presigned-ссылку не привязываем к Content-Type: браузер пришлёт другой тип
+        # или не пришлёт его вовсе, и подпись не сойдётся (SignatureDoesNotMatch).
         url = presign_put(object_key=object_key, content_type=None)
     except Exception as e:
         raise HTTPException(status_code=500, detail={"error_code": "storage_unavailable", "error_message": "Хранилище временно недоступно: не удалось выдать адрес загрузки. Повторите через минуту."}) from e
@@ -2477,9 +2476,9 @@ def multipart_import_create(
     if body.size_bytes and int(body.size_bytes) > limit:
         raise HTTPException(status_code=413, detail=too_large_message(int(body.size_bytes), db=db))
 
-    # A fresh create request is a fresh upload, even for identical names/mtime.
-    # Explicit resume uses the returned object_key/upload_id with list-parts
-    # and presign-part. Never silently share a multipart session across tabs.
+    # Новый запрос создания — это новая загрузка, даже при том же имени и
+    # времени. Продолжение идёт по object_key/upload_id через list-parts и
+    # presign-part; сессия многочастной загрузки между вкладками не делится.
     object_key = f"uploads/sources/{uuid.uuid4().hex}/{_sanitize_uploads_zip_filename(fn)}"
     upload_id = multipart_create(object_key=object_key, content_type=str(body.content_type or "").strip() or None)
     if not upload_id:
@@ -2627,8 +2626,8 @@ def enqueue_import_zip(
     except Exception:
         fingerprint = ""
 
-    # Dedupe: avoid enqueuing the same uploaded ZIP multiple times.
-    # Allows UI to safely retry enqueue after refresh without duplicating work.
+    # Дедупликация: один и тот же архив не ставится в очередь дважды.
+    # Интерфейс может безопасно повторить запрос после обновления страницы.
     try:
         r = get_redis()
         existing_job_id = str(r.get(lock_key) or "").strip()
@@ -2726,8 +2725,8 @@ def enqueue_import_zip(
     except Exception:
         pass
 
-    # Product rule: module should appear immediately in list as hidden while import/regen runs.
-    # Create a stub module now, then let the worker populate it.
+    # Модуль виден в списке сразу, но скрытым, пока идёт импорт или
+    # пересборка. Создаём заготовку, содержимое заполняет воркер.
     stub_module = None
     try:
         stub_title = title or (_normalize_import_text(str(body.source_filename or "")).strip() or "Модуль")
@@ -2752,8 +2751,8 @@ def enqueue_import_zip(
     except Exception:
         stub_module = None
 
-    # Dedupe: avoid enqueuing multiple jobs for the same target module title.
-    # This prevents queue spam when the UI retries / user clicks repeatedly.
+    # Дедупликация по названию модуля: повторные нажатия в интерфейсе не
+    # плодят задания в очереди.
     title_lock_key = None
     try:
         if norm_title:
@@ -3065,8 +3064,8 @@ def _admin_list_import_jobs(*, limit: int = 20, include_terminal: bool = False) 
         except Exception:
             continue
 
-    # Merge in started/queued import jobs directly from RQ.
-    # This keeps admin UI accurate even if admin:import_jobs list lags.
+    # Запущенные и ожидающие импорты берём напрямую из RQ: список в админке
+    # остаётся верным, даже если список заданий в Redis отстал.
     try:
         from rq.registry import StartedJobRegistry
 
@@ -3345,9 +3344,8 @@ def cancel_job(
     if str(prev_status) in {"finished", "failed", "canceled", "stopped"}:
         return {"ok": True, "status": prev_status, "job_id": job.id}
 
-    # Product rule:
-    # - Import jobs: cancellable anytime (best-effort), worker will stop at checkpoints.
-    # - Regen jobs: cancellable anytime (best-effort), worker will stop at checkpoints.
+    # Отмена: и импорт, и пересборку можно отменить в любой момент, но
+    # кооперативно — воркер останавливается на ближайшей контрольной точке.
 
     try:
         meta = dict(job.meta or {})
@@ -3381,12 +3379,13 @@ def cancel_job(
         except Exception:
             pass
 
-    # IMPORTANT: do NOT delete the source ZIP from storage on cancel.
+    # Исходный ZIP из хранилища при отмене не удаляем.
     # Product requirement: upload to storage first, then allow resume/enqueue without re-upload.
 
-    # Only the worker knows whether its DB transaction committed. Deleting S3 keys
-    # or the module here races that commit and can destroy published material.
-    # Cancellations are cooperative; keep source ZIPs and completed content intact.
+    # Только воркер знает, зафиксирована ли его транзакция. Удаление ключей
+    # S3 или модуля здесь гонится с этой фиксацией и может уничтожить уже
+    # опубликованный материал. Отмена кооперативная: исходный ZIP и готовый
+    # контент остаются на месте.
 
     return {"ok": True, "status": prev_status, "job_id": job.id}
 
@@ -4116,8 +4115,8 @@ def _admin_list_regen_jobs(*, limit: int = 20, include_terminal: bool = False) -
         except Exception:
             continue
 
-    # Merge in actually running regen jobs even if they were not recorded into admin:regen_jobs.
-    # This makes the admin UI resilient to redis list loss / missed lpush events.
+    # Запущенные пересборки добавляем из RQ, даже если они не попали в
+    # admin:regen_jobs: админка не зависит от потери списка в Redis.
     try:
         from rq.registry import StartedJobRegistry
 
@@ -4187,7 +4186,7 @@ def _admin_list_regen_jobs(*, limit: int = 20, include_terminal: bool = False) -
             terminal = is_rq_terminal or is_meta_terminal
 
             if terminal:
-                # Ensure status is actually reflecting terminal state if meta says so
+                # Если meta говорит о завершении, статус должен это отражать
                 if is_meta_terminal and st not in {"finished", "failed", "canceled"}:
                     obj["status"] = "finished" if stage == "done" else "canceled"
                 terminal_moved.append(obj)
@@ -4197,8 +4196,8 @@ def _admin_list_regen_jobs(*, limit: int = 20, include_terminal: bool = False) -
     except Exception:
         pass
 
-    # Merge in queued regen jobs directly from the RQ queue.
-    # This avoids relying solely on admin:regen_jobs list (which can lag or contain stale entries).
+    # Задания в очереди берём напрямую из RQ, а не только из admin:regen_jobs,
+    # где список может отставать или содержать устаревшие записи.
     try:
         q = get_queue(regen_queue_name)
         queued_ids_ordered = [str(x).strip() for x in list(q.get_job_ids() or [])]
@@ -4709,8 +4708,8 @@ def modules_needs_regen(
     _: User = Depends(require_roles(UserRole.admin)),
     db: Session = Depends(get_db),
 ):
-    # Count questions tagged with needs_regen:* per module.
-    # Uses outer joins to return 0 for modules without flagged questions.
+    # Считаем вопросы с пометкой needs_regen:* по модулям. Внешнее
+    # соединение даёт 0 для модулей без помеченных вопросов.
     needs_regen_cond = (Question.concept_tag.is_not(None)) & (Question.concept_tag.like("needs_regen:%"))
 
     rows = (
@@ -4944,8 +4943,8 @@ def update_question(
             q.concept_tag = None
     if body.correct_answer is not None:
         raw = str(body.correct_answer)
-        # Product UX: accept any separators/case/order and store canonical form.
-        # Also infer type from letters when admin didn't explicitly set type.
+        # Любые разделители, регистр и порядок допустимы; хранится
+        # каноническая форма. Тип выводится из букв, если он не задан явно.
         letters = set()
         try:
             _, letters = _normalize_abcd_answer(raw)
@@ -6286,8 +6285,8 @@ def create_user(
     if str(body.password or "").strip():
         ensure_password_complexity_or_422(temp_password, db=db)
 
-    # Product invariant: user creation always creates a learner.
-    # Role escalation (admin/superadmin) must be done explicitly via update flow
+    # Создание пользователя всегда даёт ученика. Повышение роли
+    # (admin/superadmin) — отдельным действием через обновление карточки.
     # and is restricted to superadmin. Имя роли берём по фактической схеме: в
     # базе, созданной полгода назад, обучающиеся называются `partner`, и
     # жёсткий `employee` давал «invalid input value for enum userrole».

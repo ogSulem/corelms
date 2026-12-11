@@ -161,9 +161,9 @@ def _resolve(client, token_hash: str, *, watch: bool = False) -> tuple[dict, str
         session = _legacy(raw, token_hash)
     active_hash = mapping.get("hash") if mapping else token_hash
     if raw and session and session.get("refresh_hash") != active_hash:
-        # GET(pointer) may precede another worker's atomic rotation while
-        # GET(SID) follows it. Reconcile through grace, rather than return a
-        # spurious 401 before WATCH has a chance to detect the conflict.
+        # GET(pointer) может пройти до атомарной ротации другим воркером, а
+        # GET(SID) — после. Расхождение разрешается через grace-период, а не
+        # ложным 401 до того, как WATCH заметит конфликт.
         mapping = _decode(client.get(grace_key))
         active_hash = mapping.get("hash") if mapping else None
     if not _alive(session) or session.get("refresh_hash") != active_hash:

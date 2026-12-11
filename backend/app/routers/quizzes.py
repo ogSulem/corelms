@@ -177,10 +177,10 @@ def _select_final_question_ids_from_lessons(*, db: Session, module: Module) -> l
 
     selected: list[uuid.UUID] = []
 
-    # Product rule (final test):
-    # - Take up to 3 questions from EACH lesson submodule that has a quiz.
-    # - If there are more than 10 such submodules, cap the final quiz to 30 questions total.
-    #   (i.e. at most 10 submodules x 3 questions)
+    # Правило итогового теста:
+    # - до 3 вопросов из каждого подмодуля урока, где есть тест;
+    # - если таких подмодулей больше 10, итоговый тест ограничен 30 вопросами
+    #   (10 подмодулей x 3 вопроса).
     max_submodules = 10
     per_submodule = 3
     max_total = max_submodules * per_submodule
@@ -308,9 +308,9 @@ def start_quiz(
         select(func.count(QuizAttempt.id)).where(QuizAttempt.quiz_id == quiz.id, QuizAttempt.user_id == user.id)
     )
 
-    # Idempotency: if a quiz session already exists, reuse it.
-    # This prevents re-rolling questions, restarting timers, and duplicating quiz_started events.
-    # Final and lesson quizzes both reuse an unfinished server-side session.
+    # Идемпотентность: существующая сессия теста переиспользуется. Это не даёт
+    # пересобрать вопросы, перезапустить таймер и задвоить quiz_started.
+    # И итоговый, и обычный тест переиспользуют незавершённую сессию на сервере.
     r = None
     key = _session_key(str(user.id), str(quiz.id))
     existing_raw = None
@@ -449,7 +449,8 @@ def start_quiz(
         raise HTTPException(503, "Не удалось сохранить сессию теста. Повторите попытку.") from exc
 
     # Count starting a quiz as activity for streak, but do not award XP.
-    # Important: update streak BEFORE inserting the learning event to avoid autoflush affecting streak init.
+    # Серию обновляем ДО вставки учебного события: autoflush иначе вставит событие
+    # раньше, и серия инициализируется неверно.
     record_activity_and_award_xp(db, user_id=str(user.id), xp=0)
 
     # Enrich with module/submodule context when possible.
@@ -671,7 +672,8 @@ def submit_quiz(
     xp_award = 25 if passed and not any(a.passed for a in previous) else 5 if not passed and not previous else 0
     attempt.xp_awarded = xp_award
 
-    # Important: update streak/xp BEFORE inserting the learning event, so streak init works reliably.
+    # Серию и XP обновляем ДО вставки учебного события, иначе инициализация
+    # серии срабатывает не всегда.
     record_activity_and_award_xp(db, user_id=str(user.id), xp=xp_award)
 
     db.add(

@@ -38,7 +38,7 @@ def require_module_access(db: Session, user: User, module_id: uuid.UUID, *, lock
         return module
     allowed = db.scalar(select(Module.id).where(Module.id == module_id, accessible_modules_clause(user)))
     if allowed is None:
-        # Do not disclose the title/existence of private material by guessing a UUID.
+        # Подбором UUID нельзя узнать ни название, ни само существование закрытого модуля.
         raise HTTPException(404, {"error_code": "not_found", "error_message": "Этот модуль недоступен для вашей учётной записи. Обратитесь к администратору."})
     return module
 

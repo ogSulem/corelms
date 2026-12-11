@@ -680,6 +680,8 @@ Caddy выпустит сертификат (`docs/operations.md`, раздел 
 
 - `bash scripts/*.sh` и `git` — в Git Bash (идёт вместе с Git для Windows) или в WSL;
 - `scripts/yadisk_public_to_s3.ps1` запускается в PowerShell как есть;
+- если файлы копируются на сервер не через git, а архивом или scp, права на
+  запуск теряются: после копирования выполните `chmod +x scripts/*.sh`.
 - при установке Git для Windows на вопрос про окончания строк выбирайте
   «Checkout as-is, commit Unix-style» (`core.autocrlf=input`). Правила продублированы
   в `.gitattributes`: `.sh`, `.py`, `.yml` всегда с LF, `.ps1` с CRLF — иначе bash

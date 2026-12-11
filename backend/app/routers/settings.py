@@ -368,9 +368,10 @@ def settings_overview(
     }
 
 
-# --- Storage (S3) -----------------------------------------------------------
-# Stored with the other integrations: encrypted in the database, resolved on
-# every S3 call, so saving needs no restart and survives Redis restarts.
+# --- Хранилище (S3) --------------------------------------------------------
+# Живёт вместе с остальными интеграциями: значения шифруются в базе и
+# читаются при каждом обращении к S3, поэтому сохранение не требует
+# перезапуска и переживает перезапуск Redis.
 
 class StorageSettingsSave(BaseModel):
     s3_endpoint_url: str = ""

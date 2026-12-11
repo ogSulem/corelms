@@ -185,7 +185,8 @@ def environment_report(db) -> tuple[list[str], list[str]]:
             problems.append("Сайт по https, но COOKIE_SECURE=false: куки входа уходят без Secure")
         if cookie_domain:
             # Сравниваем ASCII-формы: browser присылает punycode, а в .env домен
-            # может быть кириллицей. Раньше это давало ложную ошибку и роняло update.sh.
+            # может быть кириллицей. Сравнение «как есть» даёт ложную ошибку
+            # и валит update.sh на ровном месте.
             base = host.split(":", 1)[0]
             if cookie_domain_for(cookie_domain, base) is None:
                 problems.append(

@@ -98,8 +98,8 @@ def _walk_xml(stream, *, start=None, end=None, text=None, budget=None) -> None:
     while chunk := stream.read(8192):
         fed += len(chunk)
         parser.Parse(chunk, False)
-        # Expat buffers unfinished tokens. Bound a single giant attribute/tag,
-        # not just decompressed file size or the eventual output text.
+        # Expat буферизует незавершённые токены. Ограничиваем один огромный
+        # атрибут или тег, а не только размер файла или итоговый текст.
         if fed - parser.CurrentByteIndex > 256 * 1024:
             raise _structure_limit()
     parser.Parse(b"", True)
@@ -191,9 +191,9 @@ def _decode(data: bytes) -> str:
 
 
 def _csv_rows(text: str, dialect):
-    # csv.reader builds a whole logical row before column slicing. Limit its
-    # input record, including quoted multiline fields, without StringIO's full
-    # UTF-32 copy or splitlines() allocating every line in a large CSV.
+    # csv.reader собирает всю логическую строку до нарезки по столбцам.
+    # Ограничиваем её размер, включая многострочные поля в кавычках, без
+    # полной копии UTF-32 из StringIO и без splitlines() на весь файл.
     class Lines:
         position = 0
         record_chars = 0
@@ -381,5 +381,5 @@ def build_preview(data: bytes, filename: str, *, sheet: int = 0) -> dict:
     except HTTPException:
         raise
     except Exception as exc:
-        # Do not leak parser tracebacks, S3 credentials, or document contents.
+        # Ни трассировка парсера, ни ключи S3, ни содержимое документа наружу не уходят.
         raise HTTPException(422, "Не удалось прочитать документ: формат повреждён, не поддерживается или защищён паролем. Скачайте оригинал.") from exc

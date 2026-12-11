@@ -36,8 +36,8 @@ def _apply_streak_on_activity(db: Session, *, user_id: str, now: datetime) -> No
     if user is None:
         return
 
-    # Enterprise source of truth: users.last_activity_at
-    # Fallback to learning_events for legacy rows.
+    # Основной источник — users.last_activity_at; для старых строк берём
+    # learning_events.
     last_ts = user.last_activity_at
     if last_ts is None:
         last_event = (

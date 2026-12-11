@@ -92,9 +92,9 @@ build_backend() {
   echo "backend готов"
 }
 
-# Раньше воркеров было четыре (worker_import / worker_regen / worker_default /
-# worker_media), теперь два сервиса. Готовый образ старого воркера годится как
-# основа для нового: иначе после обновления compose полез бы в Docker Hub.
+# Воркеров два сервиса. Готовый образ прежнего воркера (сборка шла в четырёх
+# очередях) годится как основа для нового: иначе после обновления compose
+# полез бы в Docker Hub.
 adopt_legacy_image() {
   local target="$1"; shift
   docker image inspect "${target}:latest" >/dev/null 2>&1 && return 0

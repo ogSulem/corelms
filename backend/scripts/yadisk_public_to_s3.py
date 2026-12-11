@@ -14,7 +14,7 @@ from typing import Iterable
 
 import httpx
 
-# Ensure imports work when running from any CWD (Windows / local) and in Docker (/app)
+# Импорты работают из любого каталога: и на Windows, и локально, и в Docker (/app)
 _HERE = pathlib.Path(__file__).resolve()
 _BACKEND_ROOT = _HERE.parents[1]
 sys.path.insert(0, str(_BACKEND_ROOT))

@@ -97,7 +97,7 @@ def _is_good_question(q: OpenRouterQuestion, *, seen_prompts: set[str]) -> bool:
         return False
 
     # A missing explanation stays missing; the author must review the answer.
-    # Do not invent source-based evidence on the provider's behalf.
+    # Обоснование «из источника» за провайдера не придумываем.
 
     seen_prompts.add(norm_p)
     return True
@@ -454,8 +454,8 @@ def generate_quiz_questions_openrouter(
     try:
         parsed = OpenRouterQuizResponse.model_validate(obj)
     except ValidationError:
-        # Be forgiving: OpenRouter models may return slightly different schemas.
-        # Try to normalize common shapes into {"questions": [{type,prompt,correct_answer,explanation}]}.
+        # Схемы у моделей OpenRouter слегка расходятся. Приводим частые формы
+        # к {"questions": [{type,prompt,correct_answer,explanation}]}.
         try:
             raw_items = None
             for k in ("questions", "items", "data", "result"):

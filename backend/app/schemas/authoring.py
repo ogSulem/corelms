@@ -25,9 +25,9 @@ class QuestionDraft(BaseModel):
             raise ValueError("Варианты ответа не должны совпадать")
         if len(set(self.correct)) != len(self.correct) or any(i < 0 or i >= len(self.options) for i in self.correct):
             raise ValueError("Правильный ответ должен ссылаться на существующий вариант")
-        # The legacy storage/public format separates options by A), B), … lines.
-        # Reject ambiguous embedded labels rather than silently re-parsing them
-        # as a different bank after a successful structured save.
+        # Старый формат хранит варианты строками A), B), … — метки внутри
+        # текста отвергаем, а не разбираем молча в другой набор после того,
+        # как структурированное сохранение уже прошло.
         labelled = re.compile(r"^[A-EАБВГД][).:]", re.IGNORECASE)
         if any(labelled.match(line.strip()) for line in self.stem.splitlines()) or any(
             labelled.match(line.strip()) for option in self.options for line in option.splitlines()[1:]

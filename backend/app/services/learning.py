@@ -159,8 +159,8 @@ class LearningService:
                 except (TypeError, ValueError):
                     pass
 
-        # Empty modules must not be considered completed. Folder/file-only modules
-        # retain the established "open materials" rule, without a 200-event cutoff.
+        # Пустой модуль завершённым не считается. Модуль из папок и файлов
+        # живёт по правилу «материалы открыты» без порога в 200 событий.
         has_assets = set(self.db.scalars(select(ContentAsset.module_id).where(
             ContentAsset.module_id.in_(mids), ContentAsset.is_archived.is_(False),
             ~ContentAsset.id.in_(select(SubmoduleAssetMap.asset_id))

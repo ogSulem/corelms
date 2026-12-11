@@ -34,8 +34,8 @@ def cleanup_admin_uploads_job(*, prefix: str = "uploads/admin/", ttl_hours: int 
     ttl = int(ttl_hours if ttl_hours is not None else getattr(settings, "uploads_admin_ttl_hours", 24))
     cutoff = datetime.now(timezone.utc) - timedelta(hours=ttl)
 
-    # Never delete referenced learning files or source archives, including archived
-    # modules and historical versions. A storage listing is not a source of truth.
+    # Файлы уроков и исходные архивы не удаляются никогда, включая архивные
+    # модули и прошлые версии. Листинг хранилища не является источником правды.
     with SessionLocal() as db:
         protected = referenced_storage_keys(db)
     # Отчёт разрешён для всего staging (`uploads/`), а не только `uploads/admin/`:
@@ -44,8 +44,8 @@ def cleanup_admin_uploads_job(*, prefix: str = "uploads/admin/", ttl_hours: int 
     # файлы модулей, и листинг чужой области смысла не имеет.
     if not str(prefix).startswith("uploads/"):
         raise ValueError("Cleanup reports are limited to uploads/")
-    # Source ZIPs may be waiting for a worker or a manual retry. Keep them even
-    # before the import transaction attaches them to a module.
+    # Исходный ZIP может ждать воркер или ручной повтор: он остаётся, даже пока
+    # транзакция импорта не привязала его к модулю.
 
     deleted_objects = 0
     deleted_bytes = 0
