@@ -1,4 +1,4 @@
-"""Immutable snapshots of lesson text; independent of quiz/asset versions."""
+"""Неизменяемые снимки текста урока, независимые от версий теста и файлов."""
 from datetime import datetime
 import uuid
 

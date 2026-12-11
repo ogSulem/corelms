@@ -1,7 +1,8 @@
-"""Bounded module-wide AI draft preparation; never changes a published quiz.
+"""Ограниченная подготовка черновиков AI по всему модулю: опубликованный тест не меняется.
 
-RQ jobs, latest-lesson pointers and the batch receipt are delivered in one Redis
-transaction. A lost enqueue response is recoverable without duplicate AI calls.
+Задания RQ, указатели последнего урока и квитанция пачки уходят одной
+транзакцией Redis. Потерянный ответ постановки восстанавливается без повторных
+обращений к AI.
 """
 from __future__ import annotations
 

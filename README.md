@@ -69,7 +69,7 @@ IP с телефона), кука ставится только для теку�
 ## Быстрый старт (локально)
 
 Нужны Docker и Docker Compose v2. На Windows команды `bash` выполняются в Git Bash
-или WSL; работа с сервером — по SSH (подробнее — `HANDOVER.md`, раздел 12).
+или WSL; работа с сервером — по SSH (подробнее — `HANDOVER.md`, раздел 11).
 
 1) Создай `.env`:
 
@@ -147,11 +147,108 @@ docker compose --profile dev up -d --build
 
 ---
 
+## Разработка
+
+### Как устроен код
+
+**Backend** (`backend/`) — FastAPI, SQLAlchemy 2.x, Alembic, RQ:
+
+| Каталог | Что внутри |
+|---|---|
+| `app/routers/` | HTTP-эндпоинты, по одному модулю на раздел: `auth`, `content`, `quizzes`, `assets`, `admin`, `me`, `settings` |
+| `app/services/` | бизнес-логика: прогресс, тесты, импорт ZIP, медиа, хранилище, настройки, сессии входа |
+| `app/models/` | таблицы SQLAlchemy |
+| `app/schemas/` | схемы запросов и ответов (Pydantic) |
+| `app/core/` | настройки из окружения, безопасность, шифрование настроек |
+| `app/main.py` | сборка приложения, middleware, `/health/*` |
+| `app/worker.py`, `app/launcher.py` | воркеры RQ и точка входа контейнера |
+| `alembic/versions/` | миграции схемы, применяются по порядку |
+| `tests/` | pytest, включая прогоны на PostgreSQL (блокировки, миграции) |
+
+**Frontend** (`frontend/`) — Next.js App Router: `src/app/` — страницы и серверные
+маршруты `/api/*`, `src/components/` — компоненты, `src/lib/` — клиент API и общие
+функции, `e2e/` — сквозные сценарии Playwright.
+
+### Backend: тесты и проверки
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv/Scripts/activate
+pip install -r requirements-test.txt
+pytest
+```
+
+По умолчанию тесты идут на SQLite в памяти: PostgreSQL и Redis не нужны, `.env` не
+читается. Проверки, которым нужны внешние инструменты, сами пропускаются: кодирование
+медиа требует `ffmpeg`/`ffprobe`, подготовка Office-превью — `libreoffice`, блокировки
+строк и миграции — PostgreSQL. CI ставит эти инструменты и гоняет тесты дважды, второй
+раз — на PostgreSQL:
+
+```bash
+TEST_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/corelms_test \
+TEST_MIGRATION_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/corelms_migration_test \
+pytest
+```
+
+Линтер — тот же набор правил, что в CI:
+
+```bash
+pip install ruff
+ruff check --select F401,F811,F821,F823,E9 app scripts alembic
+```
+
+### Миграции
+
+```bash
+cd backend
+alembic revision -m "короткое описание"   # создать
+alembic upgrade head                      # применить к базе из DATABASE_URL
+```
+
+В рабочем окружении миграции применяет `deploy/update.sh` до переключения кода.
+Вручную — той же командой, что в скрипте:
+
+```bash
+docker compose run --rm --no-deps --entrypoint alembic backend upgrade head
+```
+
+Миграции пишутся аддитивно: добавить колонку или индекс, долить данные. Изменение,
+которое ломает старую версию кода, не делается в один шаг — сначала колонка, потом
+код, потом удаление старого в следующем обновлении.
+
+### Frontend: тесты и сборка
+
+```bash
+cd frontend
+yarn install --frozen-lockfile
+yarn dev            # http://localhost:3000, нужен backend на CORE_INTERNAL_API_BASE_URL
+yarn test           # проверки маршрутов и конфигурации, node --test
+yarn typecheck      # tsc --noEmit
+yarn lint
+yarn build
+```
+
+Сквозные сценарии (Playwright) запускаются отдельно и требуют поднятого стека:
+
+```bash
+yarn test:e2e       # E2E_BASE_URL по умолчанию http://127.0.0.1:3000
+```
+
+### Порядок работы
+
+Отдельная ветка → pull request → проверки CI → слияние в `main`. Прямых коммитов в
+`main` нет: CI прогоняет секрет-скан, проверку compose и nginx, тесты backend на
+SQLite и PostgreSQL, тесты, типы, линт и сборку frontend. Правила комментирования и
+работы с зависимостями — `HANDOVER.md`, раздел 11.
+
+---
+
 ## Куда читать дальше
 
 | Документ | Что внутри |
 |---|---|
-| `HANDOVER.md` | передача заказчику: доступы и роли, восстановление пароля, что настраивается в интерфейсе, публикация и откат, копии и восстановление, переезд на другой сервер, ответы на вопросы заказчика |
+| `HANDOVER.md` | передача: доступы и роли, восстановление пароля, что настраивается в интерфейсе, публикация и откат, копии и восстановление, переезд на другой сервер, правила разработки |
 | `docs/operations.md` | эксплуатация: установка, обновление, TLS и два сайта, хранилище, обслуживание, healthchecks, разбор сбоев, переменные окружения |
 | `docs/content-lifecycle.md` | как живёт контент: импорт модуля, версии файлов, видео, тесты, прогресс ученика |
 | `SECURITY.md` | как сообщить об уязвимости |

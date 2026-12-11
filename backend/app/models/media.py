@@ -1,4 +1,4 @@
-"""Derived browser copies; originals and logical file versions never change."""
+"""Производные копии для браузера: оригиналы и логические версии файлов не меняются."""
 import uuid
 from datetime import datetime, timezone
 

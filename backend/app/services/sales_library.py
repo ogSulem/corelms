@@ -1,4 +1,4 @@
-"""Reversible sales folders over immutable ContentAssets, including legacy S3 files."""
+"""Обратимые папки продаж поверх неизменяемых ContentAsset, включая старые файлы S3."""
 from __future__ import annotations
 
 import hashlib
@@ -119,7 +119,7 @@ def require_available_name(db: Session, section: str, path: str, name: str, *, e
 
 
 def adopt_legacy_page(db: Session, section: str, path: str, *, cursor: str | None = None, include_archived: bool = False) -> tuple[str | None, str | None]:
-    """One bounded listing; never move, overwrite or delete original object keys."""
+    """Один ограниченный листинг: оригинальные ключи объектов не перемещаются, не перезаписываются и не удаляются."""
     get_section(db, section)
     require_directory(db, section, path, allow_archived=include_archived)
     prefix = legacy_prefix(db, section, path)

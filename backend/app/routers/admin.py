@@ -560,7 +560,7 @@ def _normalize_import_text(v: str | None) -> str:
 
 
 def _looks_like_uuid(s: str) -> bool:
-    """Return True if string looks like a UUID (common pattern)."""
+    """True, если строка похожа на UUID (частый шаблон)."""
     if not s:
         return False
     return bool(re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", s, re.IGNORECASE))
@@ -5266,7 +5266,7 @@ def get_module_answers(
     db: Session = Depends(get_db),
     _: User = Depends(require_roles(UserRole.admin)),
 ):
-    """Return correct answers for all questions in a module (admin-only, for demo/QA)."""
+    """Правильные ответы на все вопросы модуля (только администратору, для демонстрации и проверки)."""
     try:
         mod_uuid = uuid.UUID(module_id)
     except ValueError as e:

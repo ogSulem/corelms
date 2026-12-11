@@ -135,11 +135,11 @@ def _meta_action_is_read(meta: str | None) -> bool:
 
 
 def _rebuild_final_quiz_from_lessons(*, db: Session, module: Module, final_quiz: Quiz) -> None:
-    """Rebuild final quiz questions from lesson quiz questions.
+    """Сборка вопросов итогового теста из тестов уроков.
 
-    Product rule:
-    - Each lesson contributes up to 2 random questions.
-    - Final quiz is reassembled on each /start (fresh mix).
+    Правило:
+    - каждый урок даёт до 2 случайных вопросов;
+    - итоговый тест пересобирается на каждый /start, выборка новая.
     """
 
     raise RuntimeError(

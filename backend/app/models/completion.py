@@ -1,4 +1,4 @@
-"""Learning achievements are independent of the current content revision."""
+"""Учебные достижения не зависят от текущей редакции контента."""
 import uuid
 from datetime import datetime
 
@@ -21,7 +21,7 @@ class ModuleCompletion(Base):
 
 
 class LessonQuizVersion(Base):
-    """Keep the link to previous quizzes, including all attempts and answers."""
+    """Связь с прошлыми тестами сохраняется вместе со всеми попытками и ответами."""
     __tablename__ = "lesson_quiz_versions"
 
     quiz_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("quizzes.id"), primary_key=True)

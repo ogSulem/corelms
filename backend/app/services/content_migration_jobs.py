@@ -1,4 +1,4 @@
-"""Compatibility entry point for obsolete, already-enqueued migration jobs."""
+"""Точка совместимости для устаревших заданий миграции, уже попавших в очередь."""
 from __future__ import annotations
 
 

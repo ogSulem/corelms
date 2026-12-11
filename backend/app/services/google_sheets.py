@@ -1,4 +1,4 @@
-"""Bounded Sheets reads. Each call owns its transport (httplib2 is not thread safe)."""
+"""Чтение Sheets с ограничениями. Каждый вызов держит свой транспорт: httplib2 не потокобезопасен."""
 from __future__ import annotations
 
 import json

@@ -1,9 +1,9 @@
-"""Atomic refresh rotation and revocation, shared by all API workers.
+"""Атомарная ротация refresh и отзыв сеансов, общая для всех воркеров API.
 
-The stable SID is authoritative, not a browser fingerprint or a rotating hash.
-WATCH/MULTI makes refresh/logout/password-change races fail closed. A brief grace
-mapping plus a minimum rotation interval prevents out-of-order browser responses
-from stranding other tabs. Only grace mappings temporarily contain a raw token.
+Авторитетен стабильный SID, а не отпечаток браузера и не ротируемый хэш.
+WATCH/MULTI закрывает гонки refresh, выхода и смены пароля. Краткий grace-маппинг
+и минимальный интервал ротации не дают неупорядоченным ответам браузера
+оставить другие вкладки без сеанса. Сырой токен лежит только в grace-маппингах.
 """
 from __future__ import annotations
 
@@ -141,7 +141,7 @@ def get_session(sid: str) -> dict | None:
 
 
 def _resolve(client, token_hash: str, *, watch: bool = False) -> tuple[dict, str | None] | None:
-    """Return the authoritative session and, for grace callers, the current token."""
+    """Возвращает авторитетный сеанс, а для grace-вызова — текущий токен."""
     key, grace_key = f"auth:refresh:{token_hash}", f"auth:refresh_rot:{token_hash}"
     if watch:
         client.watch(key, grace_key)
@@ -278,10 +278,10 @@ def list_sessions(user_id: str) -> list[dict]:
 
 def revoke_sessions(user_id: str, *, only_sid: str | None = None, keep_sid: str | None = None,
                     new_password_version: str | None = None, keep_password_version: str | None = None) -> int:
-    """One transaction, including concurrent login/rotation and legacy sessions.
+    """Одна транзакция, включая одновременный вход, ротацию и старые сеансы.
 
-    A password change can reauthenticate the current SID while revoking the rest.
-    A concurrently logged-out session is never recreated.
+    Смена пароля подтверждает текущий SID и отзывает остальные. Одновременно
+    завершённый сеанс не пересоздаётся.
     """
     user_key = _user_key(user_id)
     try:

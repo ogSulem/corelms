@@ -1,18 +1,21 @@
-Proprietary License
+Проприетарная лицензия
 
-Copyright (c) 2026
-All rights reserved.
+Copyright (c) 2026. Все права сохраняются за правообладателем.
 
-This source code is provided for evaluation and demonstration purposes only.
+Исходный код и документация переданы заказчику вместе с правом использовать их в
+собственных целях: развёртывать платформу, эксплуатировать её, изменять и
+развивать, в том числе силами привлечённых подрядчиков.
 
-No permission is granted to use, copy, modify, merge, publish, distribute, sublicense,
-or sell copies of the Software, in whole or in part, without a separate written
-commercial license agreement signed by the copyright holder.
+Без письменного разрешения правообладателя запрещается: передавать код третьим
+лицам, публиковать его в открытых репозиториях, продавать, сдавать в аренду или
+сублицензировать, а также распространять производные продукты на его основе.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Объём прав и порядок их передачи определяет договор между правообладателем и
+заказчиком; при расхождении приоритет у договора.
+
+ПРОГРАММА ПРЕДОСТАВЛЯЕТСЯ «КАК ЕСТЬ», БЕЗ ГАРАНТИЙ ЛЮБОГО РОДА, ЯВНЫХ ИЛИ
+ПОДРАЗУМЕВАЕМЫХ, ВКЛЮЧАЯ ГАРАНТИИ ТОВАРНОГО СОСТОЯНИЯ, ПРИГОДНОСТИ ДЛЯ
+КОНКРЕТНОЙ ЦЕЛИ И ОТСУТСТВИЯ НАРУШЕНИЙ ПРАВ ТРЕТЬИХ ЛИЦ. АВТОРЫ И
+ПРАВООБЛАДАТЕЛИ НЕ НЕСУТ ОТВЕТСТВЕННОСТИ ЗА ЛЮБЫЕ ТРЕБОВАНИЯ, УБЫТКИ ИЛИ ИНУЮ
+ОТВЕТСТВЕННОСТЬ, ВОЗНИКШУЮ В РЕЗУЛЬТАТЕ ИСПОЛЬЗОВАНИЯ ПРОГРАММЫ ИЛИ СВЯЗАННУЮ
+С НИМ, БУДЬ ТО ПО ДОГОВОРУ, ДЕЛИКТУ ИЛИ ИНОМУ ОСНОВАНИЮ.

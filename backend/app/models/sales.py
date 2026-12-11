@@ -1,4 +1,4 @@
-"""Sales library metadata. Legacy S3 paths are adopted lazily, never deleted."""
+"""Метаданные библиотеки продаж. Старые пути в S3 принимаются по мере обращения и не удаляются."""
 import uuid
 from sqlalchemy import Boolean, ForeignKey, Integer, String, Index
 from sqlalchemy.dialects.postgresql import UUID

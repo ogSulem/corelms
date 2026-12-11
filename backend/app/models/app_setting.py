@@ -11,10 +11,10 @@ from app.db.base import Base
 from app.core.timeutil import utcnow
 
 class AppSetting(Base):
-    """Small, typed application configuration edited by administrators.
+    """Небольшая типизированная конфигурация, которую правит администратор.
 
-    Secrets are encrypted by ``app.services.app_settings`` before they reach this
-    table; the value column only stores versioned JSON.
+    Секреты шифрует ``app.services.app_settings`` до записи в эту таблицу;
+    в колонке значения лежит только JSON с версией.
     """
 
     __tablename__ = "app_settings"

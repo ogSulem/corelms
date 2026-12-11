@@ -250,9 +250,10 @@ def _client_ip_from_request(request: Request) -> str | None:
 
 
 def _ip_fingerprint(ip: str | None) -> str | None:
-    """Coarse IP fingerprint used for session/audit context.
+    """Грубый отпечаток IP для контекста сеанса и аудита.
 
-    Goal: avoid treating small dynamic IP changes (e.g. last octet) as a new login context.
+    Задача — не считать новым контекстом входа небольшую смену адреса,
+    например последний октет.
     """
     raw = str(ip or "").strip()
     if not raw:

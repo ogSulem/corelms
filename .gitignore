@@ -7,7 +7,7 @@ __pycache__/
 .env.*
 !.env.example
 
-# Backend local secrets
+# Локальные секреты backend
 backend/.env
 backend/.env.*
 !backend/.env.example
@@ -18,67 +18,64 @@ frontend/.env.*
 !frontend/.env.example
 frontend/node_modules/
 
-# Large local content (do not commit)
+# Большие локальные материалы (не коммитить)
 Модули обучения/
 Модуль */
 **/*.zip
 
-# Next.js build artifacts
+# Сборка Next.js
 frontend/.next/
 frontend/out/
 
-# Tooling caches
+# Кэши инструментов
 .pytest_cache/
 **/.mypy_cache/
 **/.ruff_cache/
 **/.cache/
 
-# Coverage
+# Покрытие тестами
 coverage/
 **/.coverage*
 
-# Local backups
+# Локальные копии баз
 backup.sql
 backup.dump
 backups/
 
-# Logs
+# Журналы
 *.log
 
-# Local tool artifacts (do not commit)
+# Служебные файлы инструментов (не коммитить)
 .yadisk_public_to_s3.*
 _importtab_*.tsx
 
-# IDE и ассистенты
+# IDE
 .idea/
 .vscode/
-.windsurf/
-.cursor/
-.claude/
 
-# Local TLS keys/certs
+# Локальные ключи и сертификаты TLS
 *.pem
 *.key
 *.crt
 *.pfx
 *.p12
 
-# Frontend caches
+# Кэши frontend
 frontend/.turbo/
 
-# OS
+# ОС
 .DS_Store
 Thumbs.db
 
-# Local assets
+# Локальные медиафайлы
 quickstart.mp4
 
-# Incremental TypeScript build cache
+# Кэш сборки TypeScript
 *.tsbuildinfo
 
-# Browser test artifacts
+# Артефакты браузерных тестов
 frontend/test-results/
 frontend/playwright-report/
 
-# Small synthetic archive required by the browser regression test
+# Небольшой синтетический архив, нужный браузерному тесту
 !frontend/e2e/fixtures/update.zip

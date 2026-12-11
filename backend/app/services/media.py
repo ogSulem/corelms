@@ -1,8 +1,9 @@
-"""Durable media outbox and original-preserving browser renditions.
+"""Надёжная очередь медиа и копии для браузера с сохранением оригинала.
 
-The API stores an outbox row in the upload transaction. Dispatch and conversion
-are separate: S3/Redis outages cannot roll back a published original. A worker
-may publish only for the captured source version and its own claim token.
+API пишет строку очереди в транзакции загрузки. Отправка и преобразование
+разделены: сбой S3 или Redis не откатывает опубликованный оригинал. Воркер
+может опубликовать только для той версии источника, которую захватил, и только
+со своим токеном.
 """
 from __future__ import annotations
 
@@ -138,10 +139,10 @@ def asset_is_active(db: Session, asset: ContentAsset) -> bool:
 
 
 def dispatch_pending_media(*, limit: int = 12) -> int:
-    """Safe to call from several API instances; short leases + worker CAS dedupe.
+    """Безопасно вызывать из нескольких экземпляров API: короткие аренды и CAS воркера.
 
-    Queued rows whose enqueue was interrupted are retried. Processing claims are
-    never stolen until the hard worker timeout has elapsed.
+    Строки, чья постановка в очередь прервалась, повторяются. Захват обработки
+    не отбирается до истечения жёсткого таймаута воркера.
     """
     if not settings.media_dispatcher_enabled:
         return 0
@@ -324,7 +325,7 @@ def browser_compatible(info: dict) -> bool:
 
 
 def mp4_faststart(path: pathlib.Path) -> bool:
-    """Read atom headers only, never load a multi-GB mdat into memory."""
+    """Читает только заголовок atom: mdat на несколько гигабайт в память не попадает."""
     length = path.stat().st_size
     with path.open("rb") as stream:
         for _ in range(1000):
@@ -347,7 +348,7 @@ def mp4_faststart(path: pathlib.Path) -> bool:
 
 
 def prepare_video(source: pathlib.Path, target: pathlib.Path) -> bool:
-    """Returns False when the original is already a safe fast-start MP4."""
+    """False, если оригинал уже безопасный MP4 с fast-start."""
     info = probe(source)
     compatible = browser_compatible(info)
     container = str(info.get("format", {}).get("format_name") or "")

@@ -1,7 +1,7 @@
-"""Consistent, batched progress for the catalog, lessons and admin analytics.
+"""Согласованный пакетный прогресс для каталога, уроков и отчётности.
 
-Current coverage and an earned completion are different facts. Content changes
-may change coverage, but can never revoke an earned completion or quiz result.
+Текущее покрытие и заработанный зачёт — разные факты. Изменение контента может
+изменить покрытие, но не может отозвать зачёт или результат теста.
 """
 from __future__ import annotations
 
@@ -275,7 +275,7 @@ class LearningService:
                 for (_, mid), value in self._calculate([user], modules, compact=True).items()}
 
     def get_progress_matrix(self, users: list[User], modules: list[Module]) -> dict:
-        """Batched compact reporting: do not duplicate the lifecycle rules in admin."""
+        """Пакетная отчётность: правила жизненного цикла не дублируются в админке."""
         return self._calculate(users, modules, compact=True)
 
     def get_module_progress(self, user: User, module_id: uuid.UUID) -> dict[str, Any] | None:
@@ -295,10 +295,11 @@ class LearningService:
         } for u in users]
 
     def remember_completions(self, module: Module, user: User | None = None) -> int:
-        """Called inside the same transaction BEFORE an edit / AFTER read or submit.
+        """Вызывается в той же транзакции ДО правки и ПОСЛЕ чтения или отправки.
 
-        Writers lock the module row first, so an edit cannot race a learner's final
-        action. This also lazily preserves pre-migration file-only achievements.
+        Записывающий сначала блокирует строку модуля, поэтому правка не гонится
+        с последним действием ученика. Здесь же восстанавливаются достижения
+        старых файловых уроков.
         """
         self.db.flush()
         users = [user] if user else list(self.db.scalars(select(User)))

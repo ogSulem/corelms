@@ -35,7 +35,7 @@ class ContentAsset(Base):
 
 
 class AssetRevision(Base):
-    """Immutable previous file versions. Never overwrite an object in storage."""
+    """Неизменяемые прошлые версии файла. Объект в хранилище не перезаписывается."""
     __tablename__ = "asset_revisions"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)

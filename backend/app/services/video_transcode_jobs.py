@@ -1,11 +1,12 @@
-"""Preserve old RQ import paths without permitting replacement of originals.
+"""Сохраняет старые пути импорта RQ, не разрешая замену оригиналов.
 
-Browser copies are made by services.media; old bulk writer jobs must not resume.
+Копии для браузера делает services.media; старые задания массовой записи не
+возобновляются.
 """
 
 
 class TranscodeCanceledError(RuntimeError):
-    """Kept for callers serialized before the original-preserving pipeline."""
+    """Оставлено для вызовов, сериализованных до появления конвейера с сохранением оригинала."""
 
 
 def transcode_all_videos_job(*args, **kwargs):

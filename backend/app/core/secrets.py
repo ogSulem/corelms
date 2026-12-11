@@ -1,11 +1,10 @@
-"""Encryption for secrets that administrators edit in the LMS.
+"""Шифрование секретов, которые администратор задаёт в интерфейсе.
 
-Values are encrypted at rest with Fernet (AES-128-CBC + HMAC). The key is
-derived from ``SETTINGS_ENCRYPTION_KEY`` when provided, otherwise from
-``JWT_SECRET_KEY``. Rotating the JWT secret therefore invalidates stored
-tokens unless a dedicated settings key is configured; the resolver reports
-this state instead of crashing, and the administrator simply enters the token
-again.
+Значения хранятся зашифрованными (Fernet: AES-128-CBC + HMAC). Ключ берётся
+из ``SETTINGS_ENCRYPTION_KEY``, а если он не задан — из ``JWT_SECRET_KEY``.
+Поэтому смена JWT-секрета обесценивает сохранённые токены, если отдельный ключ
+настроек не задан: слой сообщает об этом состоянии вместо падения, и
+администратор просто вводит токен заново.
 """
 from __future__ import annotations
 
@@ -24,7 +23,7 @@ _DERIVATION_CONTEXT = b"corelms/app-settings/v1:"
 
 
 class SecretDecryptError(ValueError):
-    """The stored value cannot be decrypted with the current key."""
+    """Сохранённое значение не расшифровывается текущим ключом."""
 
 
 def _fernet() -> Fernet:
