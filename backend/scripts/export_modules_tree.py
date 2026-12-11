@@ -161,7 +161,7 @@ def export_modules_tree(*, out_path: str, include_module_assets: bool) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Export imported modules tree (folders/files) into a Markdown document.")
-    ap.add_argument("--out", default="modules_tree.md", help="Output markdown path")
+    ap.add_argument("--out", default="data/modules_tree.md", help="Output markdown path")
     ap.add_argument(
         "--include-module-assets",
         action=argparse.BooleanOptionalAction,
@@ -170,7 +170,7 @@ def main() -> int:
     )
     args = ap.parse_args()
 
-    out_path = str(args.out or "modules_tree.md")
+    out_path = str(args.out or "data/modules_tree.md")
     return export_modules_tree(out_path=out_path, include_module_assets=bool(args.include_module_assets))
 
 

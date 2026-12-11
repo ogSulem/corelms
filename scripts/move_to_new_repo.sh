@@ -55,7 +55,7 @@ echo "текущий origin:    ${OLD_URL:-нет}"
 
 if [[ "$DRY_RUN" == "1" ]]; then
   step "План (--dry-run: ничего не изменено)"
-  echo "1. README.md и docs/handover.md получают адрес $OWNER/$REPO"
+  echo "1. README.md и HANDOVER.md получают адрес $OWNER/$REPO"
   echo "2. дерево -> один коммит без родителей"
   echo "3. git push -u origin main в новый репозиторий"
   echo "4. старый адрес остаётся как remote old-origin"
@@ -81,7 +81,7 @@ text = re.sub(
 )
 readme.write_text(text, encoding="utf-8")
 
-handover = Path("docs/handover.md")
+handover = Path("HANDOVER.md")
 text = handover.read_text(encoding="utf-8")
 text = re.sub(
     r"Код: `https://github\.com/[^`]+`, рабочая ветка",
@@ -102,13 +102,13 @@ git rm -rf --cached -q .
 git add -A
 git commit -q -m "Портал обучения «Каркас Тайги»"
 CHANGED="$(git diff --name-only "$PREV_COMMIT" HEAD | grep -v '^$' || true)"
-UNEXPECTED="$(printf '%s\n' "$CHANGED" | grep -vE '^(README\.md|docs/handover\.md)$' || true)"
+UNEXPECTED="$(printf '%s\n' "$CHANGED" | grep -vE '^(README\.md|HANDOVER\.md)$' || true)"
 if [[ -n "$UNEXPECTED" ]]; then
   git checkout -q main
   git branch -D "$TMP_BRANCH" >/dev/null
   die "в коммит попало лишнее: $UNEXPECTED"
 fi
-echo "изменено файлов: $(printf '%s\n' "$CHANGED" | grep -c . || true) — README.md, docs/handover.md"
+echo "изменено файлов: $(printf '%s\n' "$CHANGED" | grep -c . || true) — README.md, HANDOVER.md"
 if [[ -z "$CHANGED" ]]; then
   echo "внимание: ссылки не изменились — возможно, адрес уже был подставлен"
 fi
