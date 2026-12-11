@@ -144,8 +144,8 @@ def _parse_order(name: str, fallback: int) -> int:
 
 
 def _is_lesson_asset(path: pathlib.Path) -> bool:
-    # Legacy compatibility: kept for filtering theory vs. assets.
-    # The importer is designed to accept arbitrary file types as assets.
+    # Совместимость со старым форматом: фильтр разделял теорию и материалы.
+    # Импортёр принимает файлы любого типа как материалы.
     return True
 
 
@@ -162,8 +162,8 @@ def _should_ignore_file(p: pathlib.Path) -> bool:
     if p.name.startswith("._"):
         return True
 
-    # Ignore tmp-like FILE NAMES commonly created by archivers/editors.
-    # This prevents TMPxxxx assets from being treated as standalone "file lessons".
+    # Временные ИМЕНА ФАЙЛОВ от архиваторов и редакторов пропускаем: иначе
+    # TMPxxxx попадали бы в уроки как отдельные «файловые уроки».
     try:
         stem = str(getattr(p, "stem", "") or "").strip().lower()
         if stem.startswith("tmp") or stem.startswith("tmr"):
@@ -399,9 +399,10 @@ def _is_previewable_lesson_asset(p: pathlib.Path) -> bool:
     if ext.startswith("."):
         ext = ext[1:]
 
-    # "Previewable" means: can be meaningfully shown on the lesson page.
-    # - Inline: video/audio/images/pdf/text
-    # - Download-only but still lesson-worthy: office/docs/spreadsheets/presentations
+    # «Показывается» — значит, что файл осмысленно виден на странице урока.
+    # - Встроенно: видео, аудио, изображения, pdf, текст;
+    # - только скачивание, но всё равно материал урока: office, документы,
+    #   таблицы, презентации.
     return ext in {
         # text
         "txt",
@@ -559,8 +560,9 @@ def import_module_from_dir(
     known_assets = module_assets(db, mid) if existing else []
     source_hashes = {a.source_path: a.source_checksum_sha256 for a in known_assets if a.source_path}
     known_hashes = {a.source_path: a.checksum_sha256 for a in known_assets if a.source_path}
-    # End the read transaction before potentially long S3 uploads. No locks while
-    # transcoding/uploading: learners continue using the previous content revision.
+    # Транзакция чтения закрывается до долгих загрузок в S3. Во время
+    # перекодирования и загрузки блокировок нет: ученики работают с прежней
+    # редакцией контента.
     db.rollback()
 
     report = report_out if report_out is not None else {}
@@ -637,8 +639,9 @@ def import_module_from_dir(
             if not spec["general"]:
                 candidates = [s for s in old_subs if s.id not in used and s.source_path == spec["source"]]
                 if not candidates:
-                    # Conservative legacy adoption: only an unambiguous title + kind.
-                    # Never match by order or a fuzzy title; ambiguity must not move progress.
+                    # Осторожное наследование от старого импорта: только точное
+                    # название и тип. По порядку и похожему названию не сопоставляем:
+                    # неоднозначность не должна переносить прогресс.
                     candidates = [s for s in old_subs if s.id not in used and not s.source_path
                                   and normalize_name(s.title).casefold() == normalize_name(spec["title"]).casefold()
                                   and s.is_folder == spec["folder"]]

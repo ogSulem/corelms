@@ -76,8 +76,8 @@ def get_s3_client(*, endpoint_url: str | None = None):
     ep = (endpoint_url or "").strip() or None
     if not ep:
         ep = _rt_opt(rt, "s3_endpoint_url")
-    # For AWS S3, endpoint_url must be None.
-    # For S3-compatible providers (R2/YC/REG.RU), endpoint_url is required.
+    # Для AWS S3 endpoint_url должен быть None; S3-совместимым провайдерам
+    # (R2, YC, REG.RU) endpoint_url обязателен.
     return boto3.client(
         "s3",
         endpoint_url=ep or (str(getattr(settings, "s3_endpoint_url", "") or "").strip() or None),
@@ -129,8 +129,8 @@ def upload_fileobj_with_retry(
     rt = _runtime_s3()
     bucket = _rt_str(rt, "s3_bucket") or settings.s3_bucket
 
-    # Some S3-compatible providers may close connections on large multipart uploads.
-    # Allow tuning without code changes.
+    # Часть S3-совместимых провайдеров рвёт соединение на больших многочастных
+    # загрузках. Настройки вынесены в переменные, править код не нужно.
     try:
         multipart_chunksize_bytes = int(_rt_str(rt, "s3_multipart_chunksize_bytes") or multipart_chunksize_bytes)
     except Exception:
@@ -265,8 +265,8 @@ def ensure_bucket_exists() -> None:
         if env in {"prod", "production"}:
             raise
 
-        # Dev convenience: auto-create bucket.
-        # AWS requires LocationConstraint for non-us-east-1.
+        # Удобство разработки: бакет создаётся сам. AWS требует
+        # LocationConstraint для любого региона, кроме us-east-1.
         region = str(getattr(settings, "s3_region_name", "") or "").strip() or "us-east-1"
         ep = str(getattr(settings, "s3_endpoint_url", "") or "").strip()
         is_aws = not ep
@@ -634,9 +634,9 @@ def multipart_list_parts(*, object_key: str, upload_id: str) -> list[dict[str, o
         try:
             resp = s3.list_parts(**kwargs)
         except ClientError as e:
-            # Some S3-compatible providers may return errors for list_parts
-            # (e.g. NoSuchUpload, NotImplemented, InternalError). For the admin UI,
-            # it's better to degrade gracefully and allow restarting the upload.
+            # Часть S3-совместимых провайдеров отвечает ошибкой на list_parts
+            # (NoSuchUpload, NotImplemented, InternalError). Для админки лучше
+            # не падать, а показать состояние и дать перезапустить загрузку.
             try:
                 code = str((e.response or {}).get("Error", {}).get("Code") or "")
                 msg = str((e.response or {}).get("Error", {}).get("Message") or "")

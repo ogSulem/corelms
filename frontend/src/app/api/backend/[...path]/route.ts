@@ -80,8 +80,8 @@ async function proxy(req: Request, ctx: { params: Promise<{ path?: string[] }> }
   const init: any = {
     method: req.method,
     headers,
-    // Important: stream the request body to avoid buffering large uploads (ZIP imports)
-    // which can cause ECONNRESET in the Next.js server.
+    // Тело запроса передаём потоком: буферизация большой загрузки (импорт ZIP)
+    // приводит к ECONNRESET на сервере Next.js.
     body: req.method === "GET" || req.method === "HEAD" ? undefined : req.body,
     duplex: "half",
     cache: "no-store",
@@ -263,7 +263,7 @@ export async function DELETE(req: Request, ctx: { params: Promise<{ path?: strin
 
 export async function OPTIONS(req: Request, ctx: { params: Promise<{ path?: string[] }> }) {
   // Some environments/browsers may send a preflight even for same-origin requests.
-  // Do not forward it to FastAPI (which may return 405 for OPTIONS).
+  // В FastAPI его не пересылаем: на OPTIONS он может ответить 405.
   const origin = String(req.headers.get("origin") || "").trim();
   const allowedOrigins = parseAllowedOrigins();
   const allowOrigin = isAllowedOrigin(origin, allowedOrigins) ? origin : "";

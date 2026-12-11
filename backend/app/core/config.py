@@ -126,8 +126,8 @@ class Settings(BaseSettings):
     jwt_access_token_minutes: int = Field(default=15, validation_alias="JWT_ACCESS_TOKEN_MINUTES")
     jwt_issuer: str = Field(default="corelms", validation_alias="JWT_ISSUER")
 
-    # Optional dedicated key for encrypting admin-editable secrets (AI token,
-    # Google service account). When unset, JWT_SECRET_KEY is used.
+    # Отдельный ключ для шифрования секретов из админки (токен AI,
+    # сервисный аккаунт Google). Если не задан — используется JWT_SECRET_KEY.
     settings_encryption_key: str | None = Field(default=None, validation_alias="SETTINGS_ENCRYPTION_KEY")
 
     session_refresh_token_days: int = Field(default=30, validation_alias="SESSION_REFRESH_TOKEN_DAYS")

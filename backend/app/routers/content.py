@@ -867,8 +867,8 @@ def reimport_module(
                 release_job_lock(redis, lock_key, job_id)
             except Exception:
                 pass
-            # Enqueue can succeed in Redis while its response is lost. Never
-            # delete a source which an accepted worker may already be using.
+            # Постановка в очередь может отработать, а ответ потеряться.
+            # Источник, который уже взял воркер, не удаляем.
             raise HTTPException(503, "Не удалось подтвердить запуск импорта. Проверьте модуль и журнал задач перед повтором.") from exc
         # Job is already accepted; metadata failure must not imply a failed upload.
         return {"ok": True, "job_id": str(job.id), "module_id": str(module_id)}

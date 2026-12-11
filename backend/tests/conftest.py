@@ -62,7 +62,7 @@ session_module.SessionLocal = session_module.sessionmaker(autocommit=False, auto
 
 
 def _seed_minimal_content() -> None:
-    # Ensure at least one module/submodule/quiz/question exists for invariants tests.
+    # Для проверок инвариантов нужен хотя бы один модуль, подмодуль, тест и вопрос.
     from sqlalchemy import select
 
     from app.models.module import Module, Submodule
@@ -124,7 +124,7 @@ health_router_module.get_redis = lambda: _mem_redis
 def client():
     app = create_app()
 
-    # Ensure app dependencies use our session factory.
+    # Зависимости приложения должны брать нашу фабрику сессий.
     def _get_db_override():
         db = session_module.SessionLocal()
         try:

@@ -136,7 +136,8 @@ def presign_download(
     module_id, submodule_id = _asset_access_guard(db=db, user=user, aid=aid, asset=asset)
 
     # Count asset views as activity for streak, but do not award XP.
-    # Important: update streak BEFORE inserting the learning event to avoid autoflush affecting streak init.
+    # Серию активности обновляем ДО вставки учебного события: иначе autoflush
+    # успевает вставить событие раньше, и серия инициализируется неверно.
     # Одно открытие = одно событие: следом интерфейс делает stream/preview, и без
     # склейки журнал получал три записи про один и тот же файл.
     record_event = _should_record_asset_event(
@@ -239,8 +240,8 @@ def presign_download(
     if act == "view" and is_office_ext:
         disposition = "inline"
 
-    # Media playback can exceed short presign TTLs; allow a longer view window
-    # to avoid mid-session expiration. This keeps load off the backend.
+    # Просмотр видео дольше короткого срока presigned-ссылки, поэтому окно
+    # просмотра больше: иначе ссылка истекает посреди занятия.
     try:
         ct_l = str(asset.mime_type or "").strip().lower()
         is_video = ct_l.startswith("video/") or ext in {"mp4", "webm", "mov", "mkv"}

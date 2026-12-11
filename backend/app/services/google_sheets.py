@@ -48,8 +48,8 @@ def read_sales_snapshot(*, spreadsheet_id: str, creds_json: str | None = None, a
         if not titles:
             return {"sheets": [], "truncated": False}
         ranges = ["'" + title.replace("'", "''") + f"'!A1:C{MAX_ROWS}" for title in titles]
-        # CellData.hyperlink retains HYPERLINK and named rich-text links; the
-        # values endpoint would otherwise return only their visible labels.
+        # CellData.hyperlink сохраняет HYPERLINK и именованные ссылки, иначе
+        # эндпоинт values вернул бы только видимые подписи.
         response = service.spreadsheets().get(spreadsheetId=spreadsheet_id, ranges=ranges, includeGridData=True,
             fields="sheets(properties(title),data(rowData(values(formattedValue,hyperlink))))").execute(num_retries=0)
         by_title = {str(sheet.get("properties", {}).get("title")): sheet for sheet in response.get("sheets", [])}

@@ -175,8 +175,8 @@ def dispatch_pending_media(*, limit: int = 12) -> int:
                     continue
                 previous = fetch_job(row.job_id) if row.job_id else None
                 previous_status = get_job_status(previous) if previous else None
-                # A started RQ job that never acquired the SQL claim is stranded
-                # after this 120s lease; a new job ID prevents the old one claiming.
+                # Задание RQ, не получившее блокировку в базе, зависает после
+                # этих 120 секунд; новый ID не даёт старому заданию забрать работу.
                 waiting = previous_status in {"scheduled", "deferred"} or (
                     previous_status == "queued" and get_queue(settings.rq_queue_media).get_job_position(row.job_id) is not None)
                 if row.state == "queued" and waiting:
@@ -254,8 +254,8 @@ def run_command(args: list[str], *, cwd: pathlib.Path, timeout: int, env: dict |
                     proc.wait(timeout=5)
                 except subprocess.TimeoutExpired:
                     pass
-            # Reap grandchildren even if their launcher has already exited.
-            # Every command owns a new process group; no unrelated processes.
+            # Добиваем потомков, даже если их запускающий процесс уже вышел.
+            # У каждой команды своя группа процессов, чужие не затрагиваются.
             try:
                 os.killpg(proc.pid, signal.SIGKILL)
             except ProcessLookupError:

@@ -193,8 +193,9 @@ def reorder_lessons(db: Session, module: Module, ordered: list[uuid.UUID]) -> No
     if len(ordered) != len(set(ordered)) or set(ordered) != {s.id for s in active}:
         raise HTTPException(422, "Передайте все активные уроки ровно один раз")
     by_id = {s.id: s for s in all_subs}
-    # Unique(module_id, order) is immediate in PostgreSQL. Use a disjoint range
-    # before final numbering; a CASE swap can still violate that constraint.
+    # Unique(module_id, order) в PostgreSQL срабатывает сразу. Перед итоговой
+    # нумерацией берём непересекающийся диапазон: перестановка CASE тоже
+    # нарушает ограничение.
     start = min([s.order for s in all_subs] + [0]) - len(all_subs) - 1
     for index, sub in enumerate(all_subs):
         sub.order = start + index

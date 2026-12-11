@@ -152,10 +152,10 @@ def _set_job_stage(*, stage: str, detail: str | None = None) -> None:
         now = utcnow()
         meta = dict(job.meta or {})
 
-        # Stage timing
-        # - stage_started_at: when current stage began
-        # - stage_durations_s: {stage: seconds}
-        # - job_started_at: when first stage was observed
+        # Тайминги этапов
+        # - stage_started_at: начало текущего этапа
+        # - stage_durations_s: {этап: секунды}
+        # - job_started_at: когда замечен первый этап
         prev_stage = str(meta.get("stage") or "")
         prev_started_at = str(meta.get("stage_started_at") or "")
         if not meta.get("job_started_at"):
@@ -433,8 +433,8 @@ def _run_import_module_zip_job(
             current_job.meta = {**(current_job.meta or {}), "upload_attempt_id": attempt_id, "uploaded_keys": []}
             current_job.save_meta()
     except Exception:
-        # Without reliable ownership metadata cleanup must leave orphans, never
-        # act on uploaded_keys inherited from an earlier execution of this job.
+        # Без надёжных данных о владельце уборка оставляет сирот, но не трогает
+        # uploaded_keys, унаследованные от прежнего запуска этого задания.
         log.warning("Import cleanup ownership metadata unavailable")
 
     def _cleanup_uploaded_keys_best_effort() -> None:
@@ -603,9 +603,9 @@ def _run_import_module_zip_job(
 
         total_size = 0
         try:
-            # Some S3 providers (including certain gateways) may return 404 for HEAD even when
-            # the object exists and is readable via GET. Use a 1-byte ranged GET as existence check.
-            # This keeps imports reliable across providers.
+            # Часть S3-провайдеров (включая отдельные шлюзы) отвечает 404 на HEAD,
+            # хотя объект читается через GET. Проверяем существование GET-ом
+            # с диапазоном в 1 байт — импорт остаётся надёжным у разных провайдеров.
             pre = s3.get_object(Bucket=effective_bucket(), Key=s3_object_key, Range="bytes=0-0")
             total_size = _content_range_total(pre)
             try:
@@ -733,12 +733,11 @@ def _run_import_module_zip_job(
         if source_filename:
             inferred_title = re.sub(r"\.zip$", "", str(source_filename).strip(), flags=re.IGNORECASE).strip() or None
 
-        # Determine module root folder.
-        # Real-world ZIPs may contain:
-        # - a single wrapping folder (ideal)
-        # - a flat root (files directly in root)
-        # - multiple top-level entries including __MACOSX
-        # Prefer a folder that matches the inferred title (from filename) when present.
+        # Определяем корневую папку модуля. В реальных ZIP встречается:
+        # - одна обёртка вокруг всего (обычный случай);
+        # - плоский корень (файлы лежат сразу в корне);
+        # - несколько записей верхнего уровня, включая __MACOSX.
+        # Предпочитаем папку, совпадающую с названием из имени файла.
         def _is_noise_dir(d: pathlib.Path) -> bool:
             try:
                 n = str(d.name or "").strip()
@@ -889,8 +888,9 @@ def _run_import_module_zip_job(
             report["source_zip_deleted"] = False
             report["source_zip_kept"] = True
 
-            # Import, media preparation and quiz generation are independent stages.
-            # Old queued jobs may still pass enqueue_regen=True; never silently publish tests.
+            # Импорт, подготовка медиа и генерация тестов — независимые этапы.
+            # Старые задания в очереди ещё передают enqueue_regen=True: тесты
+            # сами не публикуются.
             regen_job_id = None
             report["regen_job_id"] = None
             report["quiz_generation"] = "manual_review"

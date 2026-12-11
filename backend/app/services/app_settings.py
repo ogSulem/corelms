@@ -55,8 +55,8 @@ class AISettings:
     stored: bool
     updated_at: str | None
     token_error: bool
-    # Behaviour knobs: .env gives the starting value, the admin screen overrides
-    # it for every draft because the effective value is resolved on each call.
+    # Параметры поведения: .env даёт стартовое значение, экран админки
+    # переопределяет его для каждой генерации — значение читается при вызове.
     temperature: float = 0.4
     request_timeout: float = 120.0
 
@@ -121,8 +121,8 @@ def _read(db: Session | None, key: str) -> _RawSetting:
             value = {}
         return _RawSetting(value=value, updated_at=utc_iso(row.updated_at) if row.updated_at else None, exists=True)
     except SQLAlchemyError:
-        # A deploy that has not run migration 0024 yet must still serve content
-        # from environment variables instead of returning 500 for every editor.
+        # Установка, где миграция 0024 ещё не применена, должна отдавать
+        # контент из переменных окружения, а не 500 на каждом редакторе.
         log.warning("app_settings: table is unavailable; falling back to environment", exc_info=True)
         try:
             session.rollback()
@@ -142,8 +142,8 @@ def _write(db: Session, key: str, value: dict, *, actor_id) -> None:
     row.value = json.dumps(value, ensure_ascii=False)
     row.updated_at = datetime.now(timezone.utc)
     row.updated_by = actor_id
-    # Request sessions run with autoflush=False; make the new value visible to
-    # the immediate read-back without waiting for the router's commit.
+    # Сессии запросов работают с autoflush=False: новое значение должно быть
+    # видно сразу при чтении, не дожидаясь коммита роутера.
     db.flush()
 
 
@@ -253,8 +253,8 @@ def get_ai_settings(db: Session | None = None) -> AISettings:
     if db_enabled is not None:
         enabled, sources["enabled"] = db_enabled, "database"
     elif db_token:
-        # A token saved without an explicit flag (legacy import, manual SQL)
-        # means the administrator wants drafts to work.
+        # Токен без явного флага (старый импорт, ручной SQL) означает, что
+        # администратор хочет пользоваться генерацией.
         enabled, sources["enabled"] = True, "database"
     elif runtime_enabled is not None:
         enabled, sources["enabled"] = runtime_enabled, "runtime"
@@ -544,11 +544,12 @@ def sales_settings_payload(config: SalesSettings) -> dict:
     }
 
 
-# --- Storage (S3) -----------------------------------------------------------
-# Values live next to the other integrations: encrypted in the database, so
-# they survive Redis restarts, cache expiry and key rotation (reported, not
-# silently lost). The storage layer reads them on every call, therefore saving
-# needs no restart. A short per-process cache keeps multipart uploads cheap.
+# --- Хранилище (S3) --------------------------------------------------------
+# Значения лежат рядом с другими интеграциями и шифруются в базе: переживают
+# перезапуск Redis, истечение кэша и смену ключа (о которой сообщается, а не
+# теряется молча). Слой хранилища читает их при каждом вызове, поэтому
+# сохранение не требует перезапуска. Короткий кэш в процессе удешевляет
+# многочастные загрузки.
 
 STORAGE_FIELDS = (
     "s3_endpoint_url",
@@ -702,8 +703,8 @@ def storage_overrides(db: Session | None = None) -> dict[str, str]:
             out[field] = decrypt_secret(raw)
         except SecretDecryptError:
             log.warning("app_settings: stored S3 secret cannot be decrypted; enter it again", exc_info=False)
-    # Legacy Redis values stay readable during an upgrade, but never win over
-    # values saved in the interface.
+    # Старые значения из Redis читаются во время обновления, но никогда не
+    # перебивают то, что сохранено в интерфейсе.
     for field, value in _legacy_storage().items():
         out.setdefault(field, value)
 
@@ -746,8 +747,8 @@ def save_storage_settings(
     if len(cleaned["s3_region_name"]) > 100:
         raise SettingsValidationError("Регион указан неверно")
 
-    # Canonical ``s3_*`` keys are shared by the storage layer, the legacy Redis
-    # hash and this row, so one name works everywhere.
+    # Канонические ключи ``s3_*`` общие для слоя хранилища, старого хэша в
+    # Redis и этой строки, поэтому имя одно и то же везде.
     for field, raw in cleaned.items():
         if raw:
             value[field] = raw

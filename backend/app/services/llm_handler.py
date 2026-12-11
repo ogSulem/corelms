@@ -107,8 +107,8 @@ def generate_quiz_questions_ai(
             if _norm_correct_answer(ca_raw) not in {"A", "B", "C", "D"}:
                 return False
 
-        # Missing reasoning is not evidence. Leave it empty for author review;
-        # do not fabricate a claim that the answer follows from the source.
+        # Отсутствие обоснования — не доказательство. Поле остаётся пустым, чтобы
+        # автор посмотрел сам; придумывать «ответ следует из источника» нельзя.
 
         seen_prompts.add(norm_p)
         return True
@@ -151,8 +151,8 @@ def generate_quiz_questions_ai(
     gen_temperature = float(ai_cfg.temperature)
     per_attempt = float(ai_cfg.request_timeout)
 
-    # Product configuration: OpenRouter-only.
-    # Ignore other providers even if configured.
+    # Генерация настроена только на OpenRouter: другие провайдеры игнорируются,
+    # даже если заданы.
     order = ["openrouter"]
 
     errors: list[str] = []
@@ -199,9 +199,9 @@ def generate_quiz_questions_ai(
                     _set_debug("provider_error", "missing_token")
                     errors.append("openrouter:missing_token")
                     continue
-                # No separate /models probe here: some compatible gateways do not
-                # expose it, and it would add a network round-trip to every draft.
-                # Authentication/network errors are reported by the real request.
+                # Отдельный запрос /models здесь не делаем: часть шлюзов его не
+                # отдаёт, а каждый черновик получал бы лишний сетевой круг.
+                # Ошибки авторизации и сети покажет сам запрос.
 
                 local_debug = {}
                 best: list[Any] = []
@@ -257,8 +257,8 @@ def generate_quiz_questions_ai(
                         valid = []
                         local_debug["error"] = "degenerate_answers"
 
-                    # Repair step: if provider returned near-JSON but failed validation/parsing.
-                    # Use its own raw output and ask for strict JSON only.
+                    # Починка: провайдер вернул почти-JSON, не прошедший
+                    # проверку или разбор. Просим строгий JSON по его же выводу.
                     if (not valid) and attempt < cap_tries:
                         raw = str(local_debug.get("raw") or "").strip()
                         if raw and len(raw) >= 20 and str(local_debug.get("error") or "") in {
@@ -359,6 +359,6 @@ def generate_quiz_questions_ai(
 
 
 def choose_llm_provider_order_fast(*, ttl_seconds: int = 300, use_cache: bool = True) -> list[str]:
-    # Product configuration: OpenRouter-only.
-    # Keep signature for backward compatibility.
+    # Генерация настроена только на OpenRouter. Подпись сохранена для
+    # совместимости со старыми вызовами.
     return ["openrouter"]

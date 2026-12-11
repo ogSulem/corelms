@@ -103,8 +103,8 @@ def my_progress_summary(request: Request, db: Session = Depends(get_db), user: U
             steps_completed += int(p.get("passed_count") or 0)
 
         current_percent = max(0, min(100, round(steps_completed / steps_total * 100))) if steps_total else 0
-        # Earned module completion must not shrink when a finished course gains
-        # new lessons. Current coverage is a separate, explicitly named metric.
+    # Полученный зачёт по модулю не уменьшается, когда в завершённый курс
+    # добавляют уроки. Текущее покрытие — отдельная явно названная метрика.
         percent = round(earned_module_fraction / modules_total * 100) if modules_total else 0
 
         return {
