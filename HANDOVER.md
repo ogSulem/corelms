@@ -671,6 +671,22 @@ Caddy выпустит сертификат (`docs/operations.md`, раздел 
 
 ## 12. Разработка: правила работы с кодом
 
+### Если вы работаете из Windows
+
+Команды в документации выполняются **на сервере** по SSH — там Linux и bash.
+Удобнее всего Windows Terminal (`ssh <пользователь>@<сервер>`), подойдёт и PuTTY.
+
+На своём компьютере:
+
+- `bash scripts/*.sh` и `git` — в Git Bash (идёт вместе с Git для Windows) или в WSL;
+- `scripts/yadisk_public_to_s3.ps1` запускается в PowerShell как есть;
+- при установке Git для Windows на вопрос про окончания строк выбирайте
+  «Checkout as-is, commit Unix-style» (`core.autocrlf=input`). Правила продублированы
+  в `.gitattributes`: `.sh`, `.py`, `.yml` всегда с LF, `.ps1` с CRLF — иначе bash
+  на сервере падает на `\r` в конце строки («bad interpreter»).
+
+### Правила
+
 - Отдельная ветка → pull request → проверки CI (backend, frontend, guardrails) →
   слияние в `main`. Прямые коммиты в `main` не делаются.
 - Тест добавляется вместе с правкой поведения. Мелкий рефакторинг без изменения
