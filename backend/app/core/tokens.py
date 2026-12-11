@@ -1,4 +1,4 @@
-"""Access credentials are bound to both a login session and the current password."""
+"""Доступ привязан и к сеансу входа, и к текущему паролю."""
 import hashlib
 import hmac
 import time

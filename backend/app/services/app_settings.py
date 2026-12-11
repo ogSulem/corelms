@@ -1,14 +1,14 @@
-"""Runtime application settings that administrators can edit in the LMS.
+"""Настройки приложения, которые администратор правит в интерфейсе.
 
-Every integration resolves the same way:
+Любая интеграция разрешается одинаково:
 
-1. values saved here (database, secrets encrypted at rest);
-2. legacy Redis overrides (``runtime:llm`` / ``runtime:s3``) kept for upgrades;
-3. process environment (``OPENROUTER_*``, ``SALES_LINKS_*``, ``S3_*``).
+1. значения, сохранённые здесь (база, секреты зашифрованы);
+2. старые оверрайды Redis (``runtime:llm`` / ``runtime:s3``) для обновления;
+3. окружение процесса (``OPENROUTER_*``, ``SALES_LINKS_*``, ``S3_*``).
 
-Resolution always happens in the process that needs the value, so RQ workers
-see a token saved in the UI without a restart. No plaintext secret is ever
-returned by the API.
+Значение разрешается в том процессе, которому оно нужно, поэтому воркеры RQ
+видят токен, сохранённый в интерфейсе, без перезапуска. Открытый секрет API не
+возвращает никогда.
 """
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ LEGACY_STORAGE_KEY = "runtime:s3"
 
 
 class SettingsValidationError(ValueError):
-    """A submitted setting is invalid; routers translate it to HTTP 422."""
+    """Присланное значение недопустимо; роутеры превращают это в HTTP 422."""
 
 
 @dataclass(frozen=True)
@@ -202,10 +202,10 @@ def _pick(name: str, db_value: object, runtime_value: object, env_value: object,
 
 def _number(name: str, db_value: object, runtime_value: object, env_value: object,
             sources: dict[str, str], low: float, high: float, default: float) -> float:
-    """Numeric override: database first, runtime, then .env; invalid → default.
+    """Числовой параметр: база, затем runtime, затем .env; неверное значение — по умолчанию.
 
-    A value outside the allowed range never reaches the network call, so a typo
-    (e.g. temperature 40) cannot make every draft fail.
+    Значение вне допустимого диапазона не доходит до сетевого вызова, поэтому
+    опечатка (например, температура 40) не роняет каждую генерацию.
     """
     picked = _pick(name, db_value, runtime_value, env_value, sources)
     try:
@@ -491,7 +491,7 @@ def _valid_spreadsheet_id(value: str) -> bool:
 
 
 def ai_settings_payload(config: AISettings) -> dict:
-    """Safe representation for administrators: never includes the raw token."""
+    """Безопасное представление для администратора: сам токен не попадает никогда."""
     return {
         "configured": config.configured,
         "enabled": config.enabled,
@@ -589,7 +589,7 @@ def invalidate_storage_cache() -> None:
 
 
 def _legacy_storage() -> dict[str, str]:
-    """Redis ``runtime:s3`` overrides written by older releases."""
+    """Оверрайды Redis ``runtime:s3``, записанные прошлыми сборками."""
     env = _text(getattr(settings, "app_env", "")).lower()
     if env in {"prod", "production"} and not bool(getattr(settings, "allow_runtime_s3_overrides", False)):
         return {}
@@ -674,11 +674,11 @@ def get_storage_settings(db: Session | None = None) -> StorageSettings:
 
 
 def storage_overrides(db: Session | None = None) -> dict[str, str]:
-    """Overrides that must win over ``S3_*`` environment values.
+    """Оверрайды, которые перекрывают значения ``S3_*`` из окружения.
 
-    Only explicitly saved or legacy values are returned, so call sites keep
-    their existing ``override or settings.s3_...`` fallbacks. Cached briefly
-    because every S3 call resolves it.
+    Возвращаются только явно сохранённые или старые значения, поэтому вызовы
+    сохраняют привычный вид ``override or settings.s3_...``. Кэш короткий:
+    значение нужно при каждом обращении к S3.
     """
     global _storage_cache
     now = time.monotonic()
@@ -781,7 +781,7 @@ def reset_storage_settings(db: Session) -> None:
 
 
 def storage_settings_payload(config: StorageSettings) -> dict:
-    """Safe storage representation: only masked credentials leave the server."""
+    """Безопасное представление для интерфейса: наружу уходят только маскированные учётные данные."""
     return {
         "configured": config.configured,
         "stored": config.stored,

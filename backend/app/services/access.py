@@ -1,4 +1,4 @@
-"""One access policy for catalog, direct links, downloads and quiz endpoints."""
+"""Единая политика доступа для каталога, прямых ссылок, скачивания и тестов."""
 from __future__ import annotations
 
 import uuid

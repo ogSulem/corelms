@@ -1,9 +1,10 @@
-"""Administrator-editable settings: AI drafts, Google Sheets and S3 storage.
+"""Настройки, которые правит администратор: генерация тестов, Google Sheets и хранилище S3.
 
-Secrets are encrypted before storage (database) or masked (storage override)
-and are never returned in clear text. Every change is audited; saving does not
-require a restart because the API and RQ workers resolve the effective value on
-each use: database first, then the storage override, then the environment.
+Секреты шифруются перед записью в базу или маскируются, если это оверрайд
+хранилища, и никогда не возвращаются открытым текстом. Каждое изменение идёт
+в аудит. Сохранение не требует перезапуска: API и воркеры RQ берут действующее
+значение при каждом использовании — сначала база, затем оверрайд хранилища,
+затем окружение.
 """
 from __future__ import annotations
 
@@ -39,7 +40,7 @@ _SCHEMA_REVISION_FALLBACK = "0030"
 
 
 def expected_schema_revision() -> str:
-    """Alembic head, so the settings screen cannot drift from the migrations."""
+    """Голова Alembic, чтобы экран настроек не расходился с миграциями."""
     global _SCHEMA_REVISION
     if _SCHEMA_REVISION:
         return _SCHEMA_REVISION
@@ -174,11 +175,11 @@ def list_ai_settings_models(
     _: User = Depends(require_roles(UserRole.admin)),
     __: object = rate_limit(key_prefix="admin_ai_models", limit=20, window_seconds=60),
 ):
-    """Catalogue of models the configured gateway really offers.
+    """Каталог моделей, которые шлюз действительно отдаёт.
 
-    The saved token is used when the field is empty, so the operator can pick a
-    working model before saving anything. A rejected token is reported instead of
-    being echoed back.
+    Если поле пустое, используется сохранённый токен: модель можно выбрать до
+    сохранения настроек. Отклонённый токен показывается как ошибка и не
+    возвращается в ответе.
     """
     saved = get_ai_settings(db)
     token = str(body.api_key or "").strip() or saved.api_key

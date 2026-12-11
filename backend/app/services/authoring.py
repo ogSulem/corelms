@@ -1,4 +1,4 @@
-"""Structured quiz authoring and explicitly reviewable AI drafts, never auto-publish."""
+"""Структурное редактирование тестов и проверяемые черновики AI: публикации без проверки нет."""
 from __future__ import annotations
 
 import re
@@ -32,7 +32,7 @@ LETTER_MAP = str.maketrans("АБВГД", "ABCDE")
 
 
 def question_payload(question) -> dict:
-    """Translate the legacy prompt-with-options format without inventing answers."""
+    """Переводит старый формат, где варианты перечислены в тексте вопроса, не выдумывая ответы."""
     stem, options = [], {}
     current = None
     malformed = False
@@ -65,10 +65,10 @@ def question_payload(question) -> dict:
 
 
 def source_revision(db, lesson: Submodule) -> str:
-    """Only changes relevant to this lesson invalidate a reviewed AI draft.
+    """Проверенный черновик AI обесценивают только изменения, относящиеся к этому уроку.
 
-    Quiz edits, module publication, a different lesson and completed renditions
-    do not change the immutable source identity.
+    Правка теста, публикация модуля, другой урок и завершённые преобразования
+    не меняют неизменяемый источник.
     """
     assets = list(db.execute(select(ContentAsset, SubmoduleAssetMap.order)
         .join(SubmoduleAssetMap, SubmoduleAssetMap.asset_id == ContentAsset.id)

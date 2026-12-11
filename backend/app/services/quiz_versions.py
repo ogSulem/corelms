@@ -1,4 +1,4 @@
-"""Copy-on-write question editing: live sessions and historical answers are immutable."""
+"""Правка вопросов копированием при записи: живые попытки и прошлые ответы неизменны."""
 from __future__ import annotations
 
 import uuid

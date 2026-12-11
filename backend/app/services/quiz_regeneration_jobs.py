@@ -1,7 +1,8 @@
-"""Compatibility tombstones: previously queued jobs must not publish unchecked tests.
+"""Заглушки совместимости: задания, попавшие в очередь раньше, не публикуют непроверенные тесты.
 
-RQ stores these import paths in Redis. Keep the paths, but fail explicitly before
-any database, storage or AI work. Authors use services.authoring draft jobs now.
+RQ хранит эти пути импорта в Redis. Пути сохраняются, но до любой работы с
+базой, хранилищем или AI выполнение завершается ошибкой. Авторы пользуются
+черновиками из ``services.authoring``.
 """
 
 _MESSAGE = "Старая автопубликация тестов отключена. Откройте модуль → Тесты → AI-черновик, проверьте вопросы и сохраните их явно."

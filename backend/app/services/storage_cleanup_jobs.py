@@ -17,10 +17,11 @@ log = logging.getLogger(__name__)
 
 
 def cleanup_admin_uploads_job(*, prefix: str = "uploads/admin/", ttl_hours: int | None = None) -> dict:
-    """Report candidates only; reference snapshots cannot authorize deletion.
+    """Только отчёт о кандидатах: снимок ссылок не даёт права на удаление.
 
-    Kept as a compatible RQ entry point for old scheduled jobs. Physical object
-    retention must be managed offline, with a backup and all writers stopped.
+    Оставлено точкой входа RQ для старых запланированных заданий. Физическое
+    хранение объектов обслуживается вручную, с копией и остановленными
+    писателями.
     """
 
     try:

@@ -76,7 +76,7 @@ def parse_snapshot(snapshot: dict) -> tuple[list[dict], list[str]]:
 
 
 def cache_key(config=None) -> str:
-    """Snapshot cache is scoped to the credentials as well as the spreadsheet."""
+    """Кэш снимка привязан и к учётным данным, и к таблице."""
     config = config or get_sales_settings()
     fingerprint = hashlib.sha256(
         f"{config.spreadsheet_id}\0{config.service_account_json}\0{config.api_key}".encode("utf-8")

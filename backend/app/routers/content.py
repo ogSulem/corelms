@@ -1,4 +1,4 @@
-"""Module authoring API. All mutations are scoped, revision-checked and audited."""
+"""API редактирования модулей: каждая запись ограничена правами, сверяется с редакцией и пишется в журнал."""
 from __future__ import annotations
 
 import hashlib

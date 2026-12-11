@@ -16,11 +16,11 @@ log = logging.getLogger(__name__)
 
 
 def _runtime_s3() -> dict[str, str]:
-    """Storage overrides saved by an administrator (database before legacy Redis).
+    """Оверрайды хранилища, сохранённые администратором (база важнее старого Redis).
 
-    Values are stored encrypted next to the other integrations, so they survive
-    Redis restarts. Resolution is cached for a few seconds per process because
-    every S3 call needs it; saving settings invalidates the cache immediately.
+    Значения лежат зашифрованными рядом с другими интеграциями и переживают
+    перезапуск Redis. Разрешение кэшируется на несколько секунд в процессе:
+    оно нужно при каждом вызове S3, а сохранение настроек сбрасывает кэш.
     """
     try:
         from app.services.app_settings import storage_overrides
@@ -333,9 +333,9 @@ def s3_list_common_prefixes(
     cache_seconds: int = 300,
     bypass_cache: bool = False,
 ) -> set[str]:
-    """List direct child prefixes under a prefix.
+    """Список дочерних префиксов внутри префикса.
 
-    Intended for fast module storage checks without N calls.
+    Нужен для быстрой проверки хранилища модуля без N запросов.
     """
 
     pfx = str(prefix or "").strip().lstrip("/")
@@ -402,10 +402,10 @@ def s3_list_objects(
     limit: int = 50,
     suffix: str | None = None,
 ) -> list[dict[str, object]]:
-    """List objects under a prefix.
+    """Список объектов внутри префикса.
 
-    Intended for admin UI (pick already uploaded ZIPs).
-    Returns a stable subset of metadata needed for display.
+    Нужен админке, чтобы выбрать уже загруженные ZIP.
+    Возвращает стабильный набор метаданных для показа.
     """
 
     pfx = str(prefix or "").strip().lstrip("/")
@@ -594,10 +594,11 @@ def multipart_abort(*, object_key: str, upload_id: str) -> None:
 
 
 def multipart_upload_exists(*, object_key: str, upload_id: str) -> bool:
-    """Return True if the multipart upload session exists on S3.
+    """True, если сессия многочастной загрузки ещё существует в S3.
 
-    Some S3-compatible providers return different error codes (NoSuchUpload, NoSuchKey, InternalError).
-    We treat any ClientError with those codes as "does not exist".
+    Часть S3-совместимых провайдеров отвечает разными кодами (NoSuchUpload,
+    NoSuchKey, InternalError). Любой ClientError с таким кодом считается
+    признаком отсутствия.
     """
 
     ensure_bucket_exists()

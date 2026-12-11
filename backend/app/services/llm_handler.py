@@ -24,9 +24,9 @@ def generate_quiz_questions_ai(
     provider_order: list[str] | None = None,
     time_budget_seconds: float | None = None,
 ) -> list[Any]:
-    """Unified LLM handler with fallback.
+    """Единый обработчик генерации с повторами.
 
-    Returns questions with fields: type, prompt, correct_answer, explanation.
+    Возвращает вопросы с полями: type, prompt, correct_answer, explanation.
     """
 
     def _clean(s: object) -> str:

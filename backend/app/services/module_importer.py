@@ -213,7 +213,7 @@ def _should_ignore_file(p: pathlib.Path) -> bool:
 
 
 def _asset_sort_key(*, fp: pathlib.Path, lesson_root: pathlib.Path) -> tuple[int, str]:
-    """Natural ordering for lesson assets (as they appear in ZIP).
+    """Естественный порядок материалов урока (как они идут в ZIP).
     """
     try:
         rel = fp.relative_to(lesson_root)
@@ -454,7 +454,7 @@ def _upload_file(*, s3, object_key: str, file_path: pathlib.Path) -> tuple[str |
 
 
 def _maybe_transcode_video(*, file_path: pathlib.Path, rel_name: str) -> tuple[pathlib.Path, str, str | None]:
-    """Legacy helper: imports always retain exact originals; conversion is async."""
+    """Старый помощник: импорт всегда сохраняет точные оригиналы, преобразование асинхронное."""
     return file_path, rel_name, None
 
 
@@ -502,10 +502,10 @@ def _source_path(path: pathlib.Path, root: pathlib.Path) -> str:
 
 
 def _import_specs(root: pathlib.Path) -> list[dict]:
-    """Stable identities are paths, NEVER ordinal lesson numbers.
+    """Стабильные идентичности — это пути, НИКОГДА не порядковые номера уроков.
 
-    Root files are lessons; top-level directories are material catalogs. _module
-    contains general attachments. A missing path in a new ZIP is kept, not deleted.
+    Файлы в корне — уроки; каталоги верхнего уровня — хранилища материалов,
+    ``_module`` — общие вложения. Пропавший в новом ZIP путь сохраняется, а не удаляется.
     """
     specs = []
     entries = sorted(root.iterdir(), key=lambda p: (_parse_order(p.name, 999), p.name.casefold()))
@@ -535,10 +535,10 @@ def import_module_from_dir(
     module_id_override: str | None = None, expected_revision: int | None = None,
     require_new_quizzes: bool = False,
 ) -> uuid.UUID:
-    """Stage immutable S3 objects, then atomically merge DB references.
+    """Сначала неизменяемые объекты S3, затем атомарная замена ссылок в базе.
 
-    No deletes, hidden publication changes, commits, or questionnaire replacement.
-    The caller owns the transaction. A failed update leaves live bytes and IDs intact.
+    Без удалений, скрытых публикаций, коммитов и замены вопросов. Транзакцией
+    владеет вызывающий код. Неудачное обновление оставляет файлы и ID на месте.
     """
     ensure_bucket_exists()
     s3 = get_s3_client()

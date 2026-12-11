@@ -1,7 +1,8 @@
-"""Bounded, read-only document previews. No public URLs or third-party viewers.
+"""Ограниченные превью документов только на чтение: без публичных ссылок и сторонних просмотрщиков.
 
-Office macros, formulas, embedded objects and external links are never executed.
-The original remains available for full-fidelity editing in a desktop application.
+Макросы Office, формулы, внедрённые объекты и внешние ссылки не выполняются.
+Оригинал остаётся доступным для полноценного редактирования в настольной
+программе.
 """
 from __future__ import annotations
 
@@ -67,7 +68,7 @@ def _structure_limit() -> HTTPException:
 
 
 def _walk_xml(stream, *, start=None, end=None, text=None, budget=None) -> None:
-    """SAX-style bounded parsing: no full XML tree or archive.read() allocation."""
+    """Потоковый разбор с ограничениями: без полного дерева XML и без archive.read()."""
     parser = expat.ParserCreate(namespace_separator="}")
     budget = budget if budget is not None else {"nodes": 0}
     depth, fed = 0, 0
@@ -106,10 +107,11 @@ def _walk_xml(stream, *, start=None, end=None, text=None, budget=None) -> None:
 
 
 def _check_workbook_structure(data: bytes) -> dict[str, tuple[int, int]]:
-    """openpyxl's read-only mode still loads styles/shared strings and a whole row.
+    """Режим openpyxl только для чтения всё равно грузит стили, общие строки и строку целиком.
 
-    Preflight those allocations with streaming XML before invoking the library.
-    This retains its date/formula/coordinate handling without unbounded trees.
+    Эти выделения памяти проверяются потоковым XML до вызова библиотеки. Так
+    сохраняется её работа с датами, формулами и координатами без неограниченных
+    деревьев.
     """
     budget = {"nodes": 0}
     dimensions = {}

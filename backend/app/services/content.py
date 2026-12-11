@@ -1,4 +1,4 @@
-"""Transactional content lifecycle primitives shared by the editor and importer."""
+"""Транзакционные примитивы жизненного цикла контента, общие для редактора и импортёра."""
 from __future__ import annotations
 
 import pathlib
@@ -266,7 +266,7 @@ def workspace(db: Session, module: Module) -> dict:
 
 
 def referenced_storage_keys(db: Session) -> set[str]:
-    """Authoritative retention set, including archived materials and old versions."""
+    """Авторитетный набор сохраняемого: архивные материалы и прошлые версии входят."""
     keys = set(db.scalars(select(ContentAsset.object_key)))
     keys.update(db.scalars(select(AssetRevision.object_key)))
     keys.update(db.scalars(select(AssetRendition.object_key).where(AssetRendition.object_key.is_not(None))))

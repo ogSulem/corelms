@@ -49,12 +49,12 @@ def _models(base: str, token: str) -> tuple[int, list[str]]:
 
 
 def probe_ai_connection(*, api_key: str, base_url: str, model: str | None = None) -> AIProbeResult:
-    """Verify a token without paying for a completion.
+    """Проверка токена без оплаты генерации.
 
-    OpenRouter's ``/models`` list is public, so an authenticated ``/key`` call is
-    used there. Other OpenAI-compatible gateways are checked through ``/models``
-    with the token; if a gateway does not expose it, generation can still be
-    saved and tested by creating the first draft.
+    Список ``/models`` у OpenRouter публичный, поэтому там используется
+    авторизованный ``/key``. Другие OpenAI-совместимые шлюзы проверяются через
+    ``/models`` с токеном; если шлюз его не отдаёт, генерацию всё равно можно
+    сохранить и проверить первым черновиком.
     """
     token = str(api_key or "").strip()
     base = str(base_url or "").strip().rstrip("/")
@@ -114,7 +114,7 @@ def probe_ai_connection(*, api_key: str, base_url: str, model: str | None = None
 
 @dataclass(frozen=True)
 class AIModelsResult:
-    """Catalogue of models a gateway actually offers to this token."""
+    """Каталог моделей, которые шлюз отдаёт именно этому токену."""
 
     ok: bool
     reason: str | None = None
@@ -168,11 +168,11 @@ def _model_catalogue(base: str, token: str) -> tuple[int, list[dict]]:
 
 
 def list_ai_models(*, api_key: str, base_url: str) -> AIModelsResult:
-    """Return the models the gateway offers, so the UI can pick a working one.
+    """Возвращает модели шлюза, чтобы интерфейс мог выбрать рабочую.
 
-    OpenRouter publishes ``/models`` without a token; other OpenAI-compatible
-    gateways may require it. A missing token is not an error here — the request
-    simply goes out unauthenticated and the gateway decides.
+    OpenRouter отдаёт ``/models`` без токена, другим OpenAI-совместимым шлюзам
+    токен может понадобиться. Его отсутствие здесь не ошибка: запрос уходит без
+    авторизации, а решает шлюз.
     """
     token = str(api_key or "").strip()
     base = str(base_url or "").strip().rstrip("/")
