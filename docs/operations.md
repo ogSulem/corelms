@@ -256,6 +256,9 @@ docker compose exec -T backend python -c "from app.models.user import UserRole; 
 
 ## 9. Обновление без потери данных
 
+Короткая версия для сервера, который уже обновлялся. Подробная инструкция,
+включая первый прогон, откат и разбор ошибок, — раздел 20.
+
 ```bash
 cd /opt/corelms
 docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > /srv/backups/pre-deploy-$(date +%F_%H-%M).dump
